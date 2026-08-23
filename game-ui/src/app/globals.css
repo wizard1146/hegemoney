@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+  Palette + type tokens, evolved from design-tools/design-doc.html for visual
+  lineage (Newsreader serif + IBM Plex Sans/Mono, a muted green accent) but
+  restyled as a light-first, neutral "modern SaaS dashboard" rather than a
+  dark ledger skin: off-white/grey dominant, the green accent used sparingly
+  (active-nav indicator, primary buttons, a few positive highlights) instead
+  of as the page's base color. A dark variant is kept for users with an OS
+  dark preference, but light is the default look the page opens in.
+*/
+:root {
+  --ink: #fafaf9;
+  --ink-raised: #ffffff;
+  --ink-sunken: #f1f1ee;
+  --text: #1c1e1a;
+  --text-dim: #5b5e56;
+  --text-faint: #8b8e84;
+  --border: #e3e4de;
+  --brass: #2e7d46;
+  --brass-soft: #3f9059;
+  --wire: #92721f;
+  --gain: #1f8a5f;
+  --loss: #b23b32;
+  --mono-bg: #f1f1ee;
+  --on-accent: #ffffff;
+
+  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #12160f;
+    --ink-raised: #1a1f16;
+    --ink-sunken: #0d100b;
+    --text: #e6e9df;
+    --text-dim: #a3a897;
+    --text-faint: #6b7061;
+    --border: #2a3123;
+    --brass: #4eb06a;
+    --brass-soft: #6fae7e;
+    --wire: #c7a94e;
+    --gain: #5fae95;
+    --loss: #c77a6c;
+    --mono-bg: #171c13;
+    --on-accent: #0d100b;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #12160f;
+  --ink-raised: #1a1f16;
+  --ink-sunken: #0d100b;
+  --text: #e6e9df;
+  --text-dim: #a3a897;
+  --text-faint: #6b7061;
+  --border: #2a3123;
+  --brass: #4eb06a;
+  --brass-soft: #6fae7e;
+  --wire: #c7a94e;
+  --gain: #5fae95;
+  --loss: #c77a6c;
+  --mono-bg: #171c13;
+  --on-accent: #0d100b;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-ink-sunken: var(--ink-sunken);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-text-faint: var(--text-faint);
+  --color-border: var(--border);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-wire: var(--wire);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-mono-bg: var(--mono-bg);
+  --color-on-accent: var(--on-accent);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  margin: 0;
+  font-weight: 600;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--on-accent);
+}
+
+a {
+  color: var(--wire);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+input[type="range"] {
+  accent-color: var(--brass);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ink-sunken);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}

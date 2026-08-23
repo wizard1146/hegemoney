@@ -1,0 +1,777 @@
+<title>Hegemoney Design Doc</title>
+<style>
+  :root {
+    --ink: #EDEEE9;
+    --ink-raised: #E1E4DA;
+    --ink-sunken: #D6DACB;
+    --text: #1B1F1A;
+    --text-dim: #52584D;
+    --text-faint: #83887B;
+    --border: #C3C9B7;
+    --brass: #2E7D46;
+    --brass-soft: #4C8F5D;
+    --wire: #8F7530;
+    --gain: #2F6B58;
+    --loss: #9C4033;
+    --mono-bg: #E1E4DA;
+
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #12160F;
+      --ink-raised: #1A1F16;
+      --ink-sunken: #0D100B;
+      --text: #E6E9DF;
+      --text-dim: #A3A897;
+      --text-faint: #6B7061;
+      --border: #2A3123;
+      --brass: #4EB06A;
+      --brass-soft: #6FAE7E;
+      --wire: #C7A94E;
+      --gain: #5FAE95;
+      --loss: #C77A6C;
+      --mono-bg: #171C13;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ink: #12160F;
+    --ink-raised: #1A1F16;
+    --ink-sunken: #0D100B;
+    --text: #E6E9DF;
+    --text-dim: #A3A897;
+    --text-faint: #6B7061;
+    --border: #2A3123;
+    --brass: #4EB06A;
+    --brass-soft: #6FAE7E;
+    --wire: #C7A94E;
+    --gain: #5FAE95;
+    --loss: #C77A6C;
+    --mono-bg: #171C13;
+  }
+
+  * { box-sizing: border-box; }
+  html { text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--wire); }
+
+  ::selection { background: var(--brass); color: var(--ink-sunken); }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; font-weight: 600; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---- Sidebar: terminal function-key panel ---- */
+  .sidebar {
+    background: var(--ink-sunken);
+    border-right: 1px solid var(--border);
+    padding: 28px 0 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .brand .mark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+    text-transform: uppercase;
+  }
+
+  .brand h1 {
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand .sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+
+  nav.tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0 12px;
+  }
+
+  nav.tabs button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 3px;
+    color: var(--text-dim);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+  }
+
+  nav.tabs button .fkey {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+    min-width: 22px;
+  }
+
+  nav.tabs button:hover { background: var(--ink-raised); color: var(--text); }
+
+  nav.tabs button.active {
+    background: var(--ink-raised);
+    color: var(--text);
+    box-shadow: inset 2px 0 0 var(--brass);
+  }
+
+  nav.tabs button.active .fkey { color: var(--brass); }
+
+  nav.tabs button:focus-visible {
+    outline: 2px solid var(--wire);
+    outline-offset: 1px;
+  }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 0 24px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-faint);
+    line-height: 1.6;
+  }
+
+  /* ---- Main ---- */
+  main {
+    padding: 44px 56px 96px;
+    max-width: 980px;
+  }
+
+  .ticker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .ticker span.arrow { color: var(--brass); margin: 0 6px; }
+
+  section.pane { display: none; }
+  section.pane.active { display: block; animation: fade .18s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    section.pane.active { animation: none; }
+  }
+
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  .pane h2.title {
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+
+  .pane p.dek {
+    color: var(--text-dim);
+    font-size: 15.5px;
+    max-width: 62ch;
+    margin: 0 0 30px 0;
+  }
+
+  .card {
+    background: var(--ink-raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 22px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+
+  /* status badges -- semantic, separate from brass accent */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+  }
+  .badge.locked { color: var(--gain); }
+  .badge.tbd { color: var(--brass-soft); }
+  .badge.risk { color: var(--loss); }
+  .badge::before { content: '●'; font-size: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 500;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.mono, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .table-wrap table { min-width: 640px; }
+  .table-wrap .card-pad { padding: 0; }
+
+  .archetype-card {
+    background: var(--ink-raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .archetype-card .name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--brass);
+  }
+  .archetype-card .affinity {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.02em;
+  }
+  .archetype-card .affinity strong { color: var(--wire); font-weight: 500; }
+  .lean-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--border); }
+  .lean-row:first-of-type { border-top: none; }
+  .lean-row .k { color: var(--text-dim); }
+  .lean-row .v { text-align: right; color: var(--text); }
+
+  .callout {
+    border-radius: 6px;
+    padding: 16px 20px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--brass);
+    background: var(--ink-raised);
+  }
+  .callout.risk { border-left-color: var(--loss); }
+  .callout.wire { border-left-color: var(--wire); }
+  .callout h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .callout p { margin: 0 0 8px 0; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .desk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .desk-card {
+    background: var(--ink-raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+  }
+  .desk-card .verb {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--wire);
+    margin-bottom: 4px;
+  }
+  .desk-card h3 { font-size: 19px; margin-bottom: 8px; }
+  .desk-card p { color: var(--text-dim); font-size: 13.5px; margin: 0; }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+  .flow .node {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+    background: var(--mono-bg);
+    color: var(--text);
+  }
+  .flow .arrow { color: var(--brass); }
+
+  section#overview .map-legend {
+    display: flex;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 14px;
+  }
+
+  hr.rule { border: none; border-top: 1px solid var(--border); margin: 34px 0; }
+
+  .subgrid-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 30px 0 12px 0;
+  }
+  .subgrid-label:first-child { margin-top: 0; }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; }
+    main { padding: 32px 20px 64px; }
+    .grid-2, .desk-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">HGM // DESIGN DOC</div>
+      <h1>Hegemoney</h1>
+      <div class="sub">Utopia Online, reskinned as a hedge fund</div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-target="overview" class="active"><span class="fkey">F1</span>Overview &amp; Mapping</button>
+      <button data-target="archetypes"><span class="fkey">F2</span>Strategy Archetypes</button>
+      <button data-target="desks"><span class="fkey">F3</span>Desk Allocation</button>
+      <button data-target="staffing"><span class="fkey">F4</span>Staffing</button>
+      <button data-target="verbs"><span class="fkey">F5</span>PvP Verbs</button>
+      <button data-target="funds"><span class="fkey">F6</span>Funds</button>
+      <button data-target="progression"><span class="fkey">F7</span>Progression</button>
+      <button data-target="distribution"><span class="fkey">F8</span>Distribution</button>
+    </nav>
+    <div class="sidebar-foot">
+      Source: CONCEPT.md<br>
+      Concept lock, in progress —<br>numbers marked TBD are provisional.
+    </div>
+  </aside>
+
+  <main>
+    <!-- ============ F1 OVERVIEW ============ -->
+    <section class="pane active" id="overview">
+      <div class="ticker">HGM <span class="arrow">→</span> OVERVIEW &amp; MAPPING</div>
+      <h2 class="title">Utopia Online, run as a hedge fund</h2>
+      <p class="dek">Two-tier structure — a <strong>Trader</strong> (the individual NFT) inside a <strong>Fund</strong> (the team layer) — reskinned in trading-desk vocabulary because this audience already carries real feeling toward the words, without needing to simulate any actual market underneath.</p>
+
+      <div class="grid-2" style="margin-bottom: 30px;">
+        <div class="callout">
+          <h4>Thesis</h4>
+          <p>Each Trader is its own on-chain wallet holding Capital, Overhead, and Alpha. Its art renders live off that state. "Hegemony" shifts at two levels at once — which Trader leads, and which Fund leads — as a Quarter plays out.</p>
+        </div>
+        <div class="callout wire">
+          <h4>Theme history</h4>
+          <p>Started as sci-fi/space empires, reversed one session later. Trading-desk theming reopens some regulatory-optics risk on purpose, in exchange for resonance this audience won't get from generic sci-fi.</p>
+        </div>
+      </div>
+
+      <div class="subgrid-label">Full mapping, Utopia → Hegemoney</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Utopia</th><th>Hegemoney</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td>Province</td><td><strong>Trader</strong> — individual NFT, own TBA wallet</td><td class="mono">§1, §2.1</td></tr>
+            <tr><td>Kingdom (~25 provinces)</td><td><strong>Fund</strong> — own NFT+TBA, capped smaller, cross-community</td><td class="mono">§2.10</td></tr>
+            <tr><td>Food (upkeep)</td><td><strong>Overhead</strong> — burn continuously or production stalls</td><td class="mono">§2.3</td></tr>
+            <tr><td>Gold (spendable)</td><td><strong>Capital</strong> — general currency, raided/traded/rendered</td><td class="mono">§2.3</td></tr>
+            <tr><td>Runes (magic fuel)</td><td><strong>Alpha</strong> — fuels Rig the Tape only</td><td class="mono">§2.3</td></tr>
+            <tr><td>Land</td><td><strong>Operating Base</strong> — stored capacity, grows passively + via raids</td><td class="mono">§2.11</td></tr>
+            <tr><td>Buildings (~23 types)</td><td><strong>Desk Allocation</strong> — Operating Base split by ratio across 4 desks</td><td class="mono">§2.11</td></tr>
+            <tr><td>Population + training</td><td><strong>Staffing</strong> — Capital-funded hires, gated by desk capacity</td><td class="mono">§2.11</td></tr>
+            <tr><td>Race + Personality</td><td><strong>Strategy archetype</strong> (per-Quarter) × <strong>affinity</strong> (permanent)</td><td class="mono">§2.9</td></tr>
+            <tr><td>Attack</td><td><strong>Extract the Bag</strong> — bounded, networth-gated</td><td class="mono">§2.7, §2.12</td></tr>
+            <tr><td>Thievery</td><td><strong>Espionage</strong></td><td class="mono">§2.7</td></tr>
+            <tr><td>Magic</td><td><strong>Rig the Tape</strong> — fueled by Alpha</td><td class="mono">§2.7</td></tr>
+            <tr><td>Networth targeting rule</td><td><strong>Networth band</strong> — can't hit far below your size</td><td class="mono">§2.12</td></tr>
+            <tr><td>Honor</td><td><strong>Reputation</strong> — soft reputation deterrent</td><td class="mono">§2.12</td></tr>
+            <tr><td>New-province protection</td><td><strong>24–48h cooldown</strong>, fixed</td><td class="mono">§2.14</td></tr>
+            <tr><td>Science/books</td><td><strong>Research</strong> (quarter-scoped) + <strong>Achievements</strong> (permanent)</td><td class="mono">§2.13</td></tr>
+            <tr><td>Hourly server tick</td><td><strong>Lazy accrual</strong> — no keeper, computed on next touch</td><td class="mono">§2.6</td></tr>
+            <tr><td>Age (world resets)</td><td><strong>Quarter</strong> — performance resets via per-Quarter salt</td><td class="mono">§2.8</td></tr>
+            <tr><td>Hall of Honors</td><td>Every past Quarter's account stays live forever + history layer in render</td><td class="mono">§2.4, §2.8</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="rule">
+
+      <div class="callout risk">
+        <h4>Scope, named plainly</h4>
+        <p>§2.11–2.14 were each built at the most Utopia-faithful, highest-cost option — three resources plus Operating Base, five archetypes, three verbs, desks, staffing, networth-gating, Reputation, research, achievements, funds. Individually reasonable, together substantially larger than "prove one verb first." Not a recommendation to cut anything — recorded so the real total is visible.</p>
+      </div>
+    </section>
+
+    <!-- ============ F2 ARCHETYPES ============ -->
+    <section class="pane" id="archetypes">
+      <div class="ticker">HGM <span class="arrow">→</span> STRATEGY ARCHETYPES</div>
+      <h2 class="title">Five archetypes, five founding collections</h2>
+      <p class="dek">Grounded in what the founding collections actually are, not picked abstractly. Each is a distinct mechanical package — deliberate spread across the three verbs and both resource jobs, so no single archetype dominates every axis.</p>
+
+      <div class="grid-2" style="margin-bottom: 28px;">
+        <div class="callout wire">
+          <h4>What you play</h4>
+          <p>Archetype is a free choice, <strong>re-made every Quarter</strong>, by any Trader regardless of origin. It's the loadout for that quarter — nothing restricts which of the five you pick, ever.</p>
+        </div>
+        <div class="callout">
+          <h4>Who you are</h4>
+          <p>Founding-collection affinity is permanent, set once at mint. It doesn't choose or restrict your archetype — it only adds a bonus <em>when</em> your quarter's pick happens to match your origin.</p>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-bottom: 28px;">
+        <h4>Balance direction</h4>
+        <p>Desk allocation and staffing (F3/F4) dominate a Trader's real strength — archetype is a <em>starting lean</em>, not the main determinant. Deliberately weighted this way so the ongoing allocation puzzle matters more than a single once-a-quarter pick.</p>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: repeat(2, 1fr); gap: 16px;">
+        <div class="archetype-card">
+          <div class="name">Quant</div>
+          <div class="affinity">Affinity: <strong>Chain Mancers</strong> — minimalist, systematic, "hoods up" stealth</div>
+          <div>
+            <div class="lean-row"><span class="k">Overhead</span><span class="v">efficient — lower burn</span></div>
+            <div class="lean-row"><span class="k">Espionage</span><span class="v">strong — systematic info edge</span></div>
+            <div class="lean-row"><span class="k">Capital production</span><span class="v">average</span></div>
+            <div class="lean-row"><span class="k">Rig the Tape</span><span class="v">weak — no discretion</span></div>
+          </div>
+        </div>
+        <div class="archetype-card">
+          <div class="name">Momentum</div>
+          <div class="affinity">Affinity: <strong>PitBoys</strong> — mining/extraction, aggressive crew culture</div>
+          <div>
+            <div class="lean-row"><span class="k">Extract the Bag</span><span class="v">strong</span></div>
+            <div class="lean-row"><span class="k">Capital on win</span><span class="v">high</span></div>
+            <div class="lean-row"><span class="k">Overhead</span><span class="v">high burn — aggression is expensive</span></div>
+            <div class="lean-row"><span class="k">Espionage</span><span class="v">weak — loud, not stealthy</span></div>
+          </div>
+        </div>
+        <div class="archetype-card">
+          <div class="name">Arbitrage</div>
+          <div class="affinity">Affinity: <strong>Gremlin Cartel</strong> — scrappy, built quietly underground</div>
+          <div>
+            <div class="lean-row"><span class="k">Espionage</span><span class="v">strong, bonus vs. exposed targets</span></div>
+            <div class="lean-row"><span class="k">Everything else</span><span class="v">average</span></div>
+            <div class="lean-row"><span class="k">Identity</span><span class="v">exploits others' recent moves</span></div>
+          </div>
+        </div>
+        <div class="archetype-card">
+          <div class="name">Value</div>
+          <div class="affinity">Affinity: <strong>CannaCats</strong> — chill, laid-back, patient hold culture</div>
+          <div>
+            <div class="lean-row"><span class="k">Passive Capital accrual</span><span class="v">strongest — stacks with lazy accrual</span></div>
+            <div class="lean-row"><span class="k">Overhead</span><span class="v">very low burn</span></div>
+            <div class="lean-row"><span class="k">All three verbs</span><span class="v">weak — patient, not aggressive</span></div>
+          </div>
+        </div>
+        <div class="archetype-card" style="grid-column: span 2;">
+          <div class="name">Macro</div>
+          <div class="affinity">Affinity: <strong>FRWC / Order Flow Wizards</strong> — order-flow awareness, big-picture</div>
+          <div>
+            <div class="lean-row"><span class="k">Alpha generation &amp; Rig the Tape</span><span class="v">strong</span></div>
+            <div class="lean-row"><span class="k">Fund-scale bonus</span><span class="v">scales with fund aggregate size (F6)</span></div>
+            <div class="lean-row"><span class="k">Solo Capital production</span><span class="v">weaker — thinks in the collective</span></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="rule">
+      <span class="badge tbd">Numbers TBD</span>
+      <p style="color: var(--text-dim); font-size: 13.5px; margin-top:10px;">Mechanism and affinity mapping are locked. Exact modifier percentages are real balance work — see the simulator.</p>
+    </section>
+
+    <!-- ============ F3 DESKS ============ -->
+    <section class="pane" id="desks">
+      <div class="ticker">HGM <span class="arrow">→</span> DESK ALLOCATION</div>
+      <h2 class="title">Operating Base, split across four desks</h2>
+      <p class="dek">Utopia's building-ratio system, in finance vocabulary. Operating Base is stored capacity — distinct from spendable Capital — and caps how much desk capacity a Trader can build out.</p>
+
+      <div class="flow" style="margin-bottom: 30px;">
+        <span class="node">Extract the Bag (raids)</span>
+        <span class="arrow">+</span>
+        <span class="node">passive growth</span>
+        <span class="arrow">→</span>
+        <span class="node" style="border-color: var(--brass); color: var(--brass);">Operating Base</span>
+        <span class="arrow">→</span>
+        <span class="node">split by ratio</span>
+        <span class="arrow">→</span>
+        <span class="node" style="border-color: var(--wire); color: var(--wire);">4 desks</span>
+      </div>
+
+      <div class="desk-grid">
+        <div class="desk-card">
+          <div class="verb">→ Espionage</div>
+          <h3>Research</h3>
+          <p>Capacity for the info/stealth verb. Also generates the quarter-scoped Research meter (F7) toward small compounding bonuses.</p>
+        </div>
+        <div class="desk-card">
+          <div class="verb">→ Extract the Bag</div>
+          <h3>Execution</h3>
+          <p>Capacity for the raiding verb. Pairs with Momentum's aggressive lean; heavy allocation here is the "glass cannon" build.</p>
+        </div>
+        <div class="desk-card">
+          <div class="verb">→ Rig the Tape</div>
+          <h3>Trading Floor</h3>
+          <p>Capacity for Alpha-fueled buffs/debuffs. Pairs with Macro's fund-scale bonus.</p>
+        </div>
+        <div class="desk-card">
+          <div class="verb">→ Overhead / defense</div>
+          <h3>Compliance</h3>
+          <p>Reduces Overhead burn and raises defense against incoming Open-a-Position attempts. The "turtle" build's home desk.</p>
+        </div>
+      </div>
+
+      <hr class="rule">
+      <div class="grid-2">
+        <div class="callout">
+          <h4>Allocation rule</h4>
+          <p>A Trader's four desk allocations must sum to 1.0 (100% of current desk-building capacity). Reallocating costs Capital and isn't instant — same ongoing-decision shape as Utopia's building ratios.</p>
+        </div>
+        <div class="callout wire">
+          <h4>Why no desk dominates</h4>
+          <p>Same Capital-cost-per-% across all four desks, by design — the common exchange rate that stops one desk from being a strictly better investment than the others.</p>
+        </div>
+      </div>
+      <p style="margin-top: 16px;"><span class="badge tbd">Numbers TBD</span> <span style="color: var(--text-dim); font-size: 13.5px;"> — current simulator default: Compliance cuts Overhead burn up to 35% at full allocation. Provisional, tuned via <span class="mono">balance-sim.py</span> / <span class="mono">sim-app</span>.</span></p>
+    </section>
+
+    <!-- ============ F4 STAFFING ============ -->
+    <section class="pane" id="staffing">
+      <div class="ticker">HGM <span class="arrow">→</span> STAFFING</div>
+      <h2 class="title">Headcount is where the real power lives</h2>
+      <p class="dek">Utopia's population-training system. Spend Capital to hire staff into a role, gated by that role's matching desk capacity — headcount is the biggest lever on a Trader's verb effectiveness, deliberately bigger than the archetype base lean.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Gated by desk</th><th>Boosts</th></tr></thead>
+          <tbody>
+            <tr><td>Analysts</td><td class="mono">Research</td><td>Espionage effectiveness</td></tr>
+            <tr><td>Execution Traders</td><td class="mono">Execution</td><td>Extract the Bag effectiveness</td></tr>
+            <tr><td>Strategists</td><td class="mono">Trading Floor</td><td>Rig the Tape effectiveness</td></tr>
+            <tr><td>Risk staff</td><td class="mono">Compliance</td><td>Overhead reduction / defense</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="rule">
+
+      <div class="grid-2">
+        <div class="callout">
+          <h4>Current simulator defaults</h4>
+          <p class="mono" style="font-size: 13px;">Capital per staff hire: 25<br>Effect per staff member: +10% to matching verb, stacking</p>
+        </div>
+        <div class="callout wire">
+          <h4>Same exchange rate as desks</h4>
+          <p>Cost-per-staff is identical across all four roles — no role is a strictly dominant hire regardless of what an opponent does.</p>
+        </div>
+      </div>
+
+      <p style="margin-top: 20px;"><span class="badge tbd">Numbers TBD</span> <span style="color: var(--text-dim); font-size: 13.5px;"> — these are first-pass, simulation-derived, not final. Two real issues already surfaced by the simulator: a Value-archetype raider currently outperforms a Momentum-archetype raider (461 vs. 404 avg. final Capital), and raiding only beats pure passive growth by ~9% for the same archetype — thin, given the design goal that raiding needs to matter.</span></p>
+    </section>
+
+    <!-- ============ F5 VERBS ============ -->
+    <section class="pane" id="verbs">
+      <div class="ticker">HGM <span class="arrow">→</span> PVP VERBS</div>
+      <h2 class="title">Three verbs, all from day one</h2>
+      <p class="dek">A real scope commitment — the cheaper "prove one verb first" option was considered and set aside. All three run through commit-reveal, never live broadcast, since Robinhood Chain's sequencer is centralized and a visible action is front-runnable.</p>
+
+      <div class="desk-grid" style="margin-bottom: 30px;">
+        <div class="desk-card">
+          <div class="verb">Utopia: Attack</div>
+          <h3>Extract the Bag</h3>
+          <p>Takes a bounded share of a target's Capital. Networth-gated — can't target far below your own size (F7).</p>
+        </div>
+        <div class="desk-card">
+          <div class="verb">Utopia: Thievery</div>
+          <h3>Espionage</h3>
+          <p>Stealth information/resource verb. Not networth-gated.</p>
+        </div>
+        <div class="desk-card">
+          <div class="verb">Utopia: Magic</div>
+          <h3>Rig the Tape</h3>
+          <p>Buffs/debuffs on a target, fueled by Alpha. Not networth-gated.</p>
+        </div>
+      </div>
+
+      <div class="subgrid-label">Risks named, deliberately accepted</div>
+      <div class="stack">
+        <div class="callout risk">
+          <h4><span class="badge risk">Discipline required</span> Bounded, non-leveraged, always</h4>
+          <p>"Extract the Bag" must stay a deterministic resource transfer — flavor over the mechanic, never a variable-payout instrument tied to a target's real holdings. Trading-desk framing makes this easier to blur than the sci-fi version did, since the flavor text and the literal mechanic now use the same words.</p>
+        </div>
+        <div class="callout risk">
+          <h4><span class="badge risk">Kept per explicit instruction</span> Literal verb naming</h4>
+          <p>Naming considered: "insider trading," "pump and dump." Gamifies named securities violations, for an audience of actual retail traders, on a chain run by an actual brokerage — bigger optics exposure than a generic verb name. Kept as-is on purpose, not an oversight. Softened alternatives ("signal leak," "sentiment strike") stay available if a legal pass recommends it.</p>
+        </div>
+        <div class="callout risk">
+          <h4><span class="badge risk">Amplified, not new</span> Toxicity surface</h4>
+          <p>Three simultaneous ways to hurt another Trader — take Capital, steal info, debuff performance — is a bigger surface than one raid verb alone. Softening levers (shared-pool plunder, anti-farming caps) matter more with this scope, not less.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ F6 FUNDS ============ -->
+    <section class="pane" id="funds">
+      <div class="ticker">HGM <span class="arrow">→</span> FUNDS</div>
+      <h2 class="title">The kingdom-equivalent, not an afterthought</h2>
+      <p class="dek">Per the "what makes Utopia fun" read that produced this structure: the social/team layer is most of what made Utopia worth playing for years, not individual optimization. Collapsing it away was an earlier draft's mistake — corrected here.</p>
+
+      <div class="table-wrap" style="margin-bottom: 24px;">
+        <table>
+          <tbody>
+            <tr><th style="width: 220px;">Structure</th><td>A Fund is itself an NFT with its own token-bound account — same recursive pattern as everything else, not new machinery.</td></tr>
+            <tr><th>Membership cap</th><td>Deliberately smaller than Utopia's ~25-Trader kingdoms. <span class="badge tbd" style="margin-left:6px;">Size TBD</span></td></tr>
+            <tr><th>Joining</th><td>Fund creator sets open-until-cap or invite-only at creation — no protocol-level curation.</td></tr>
+            <tr><th>Membership scope</th><td><strong>Cross-community</strong> — not restricted by originating collection. A CannaCats-origin Trader can join a PitBoys-founded Fund freely.</td></tr>
+            <tr><th>Per-Quarter</th><td>Same salt mechanism as Traders — a Fund's <em>performance</em> resets each Quarter, its <em>identity</em> (name, roster history) persists.</td></tr>
+            <tr><th>Rendering</th><td>Aggregate render/leaderboard entry, same shape as a Trader's — a "leading fund" status that can change hands quarter to quarter.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <h4>v1 scope: social layer only</h4>
+        <p>Membership, pooled resources, aggregate leaderboard. <strong>No fund-vs-fund coordinated actions</strong> (Utopia-style kingdom wars) yet — real additional scope on top of an already-large three-verb commitment. Natural candidate for a later Quarter once the Trader-level loop is proven.</p>
+      </div>
+    </section>
+
+    <!-- ============ F7 PROGRESSION ============ -->
+    <section class="pane" id="progression">
+      <div class="ticker">HGM <span class="arrow">→</span> PROGRESSION</div>
+      <h2 class="title">Quarters, research, matchmaking, honor</h2>
+      <p class="dek">Everything that governs the shape of a season and keeps it from repeating Utopia's worst failure modes.</p>
+
+      <div class="subgrid-label">Quarters (formerly "Age")</div>
+      <div class="callout" style="margin-bottom: 24px;">
+        <p>A 6551 account address is deterministic off implementation/chain/token/salt — vary the salt per Quarter and the same NFT gets a fresh, independent account every season automatically. No reset logic, no migration. Every past Quarter's account stays live and readable forever — the accumulating history layer in a Trader's render comes from this for free.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="card">
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Research</h3>
+          <p style="color: var(--text-dim); font-size: 13.5px; margin:0;">Quarter-scoped. The Research desk generates points over the quarter, converting into small compounding bonuses that expire at quarter's end.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Achievements</h3>
+          <p style="color: var(--text-dim); font-size: 13.5px; margin:0;">Permanent, cross-quarter. Milestones (fund size, raid wins, quarters survived) unlock small perks and naming-rights-style credit — reuses the pattern already designed in the tower brainstorm doc.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 24px;">
+        <div class="card">
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Networth band</h3>
+          <p style="color: var(--text-dim); font-size: 13.5px; margin:0;">Hard restriction — can't target a Trader far below your own networth. Uses peak-this-quarter networth, not instantaneous balance, so a strong Trader can't duck the floor by spending down first. Gates Extract the Bag only.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Reputation</h3>
+          <p style="color: var(--text-dim); font-size: 13.5px; margin:0;">Soft deterrent layered under the hard band. Farming near the edge of your allowed range costs Reputation — gates social standing (leaderboard visibility, fund invites, a visible render marker), not the action itself.</p>
+        </div>
+      </div>
+
+      <div class="callout wire">
+        <h4>New-trader protection</h4>
+        <p>Simple fixed cooldown — 24–48h (exact length TBD) after a fresh per-Quarter account is created, immune to all three verbs. Kept separate from the networth band as belt-and-suspenders, not a replacement for it.</p>
+      </div>
+    </section>
+
+    <!-- ============ F8 DISTRIBUTION ============ -->
+    <section class="pane" id="distribution">
+      <div class="ticker">HGM <span class="arrow">→</span> DISTRIBUTION</div>
+      <h2 class="title">Three tiers, five founding collections</h2>
+      <p class="dek">Tier 1 is multi-collection by design — a deliberate reversal made to avoid the lockout mistake found while reviewing an earlier brainstorm, where character identity got bound to one external collection's token IDs.</p>
+
+      <div class="table-wrap" style="margin-bottom: 28px;">
+        <table>
+          <thead><tr><th>Tier</th><th>Who</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">1</td><td>Any hand-curated approved collection's holders — FRWC included, not exclusive</td><td>Free</td></tr>
+            <tr><td class="mono">2</td><td>Robinhood Chain trader volume</td><td>Free</td></tr>
+            <tr><td class="mono">3</td><td>Open mint — includes any other Robinhood NFT holder</td><td class="mono">0.01 ETH</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subgrid-label">The five founding collections</div>
+      <div class="table-wrap" style="margin-bottom: 24px;">
+        <table>
+          <thead><tr><th>Collection</th><th>Archetype affinity</th></tr></thead>
+          <tbody>
+            <tr><td>FRWC / Order Flow Wizards</td><td><strong>Macro</strong></td></tr>
+            <tr><td>Chain Mancers</td><td><strong>Quant</strong></td></tr>
+            <tr><td>Gremlin Cartel</td><td><strong>Arbitrage</strong></td></tr>
+            <tr><td>PitBoys</td><td><strong>Momentum</strong></td></tr>
+            <tr><td>CannaCats</td><td><strong>Value</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color: var(--text-faint); font-size: 12.5px; margin-top: -12px; margin-bottom: 24px;">Launch set, not permanently closed — more collections addable later, hand-curated case by case.</p>
+
+      <div class="grid-2">
+        <div class="callout">
+          <h4>FRWC priority</h4>
+          <p>Not exclusivity — a <strong>guaranteed reserved allocation</strong>, a fixed supply share protected regardless of the other four collections' demand. <span class="badge tbd" style="margin-left:4px;">Size TBD</span></p>
+        </div>
+        <div class="callout wire">
+          <h4>Any Robinhood NFT, any Fund</h4>
+          <p>Holding a non-founding Robinhood NFT doesn't block participation — Tier 3 pricing applies instead. Fund membership (F6) is never restricted by origin collection.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  var buttons = document.querySelectorAll('nav.tabs button');
+  var panes = document.querySelectorAll('section.pane');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      panes.forEach(function (p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+</script>

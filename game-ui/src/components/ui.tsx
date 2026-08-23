@@ -28,9 +28,11 @@ export function Mono({ children, className = "" }: { children: ReactNode; classN
   return <span className={`font-mono tabular-nums ${className}`}>{children}</span>;
 }
 
-export function Label({ children }: { children: ReactNode }) {
+export function Label({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <div className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint">{children}</div>
+    <div id={id} className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint">
+      {children}
+    </div>
   );
 }
 
@@ -102,6 +104,8 @@ export function Button({
   disabled = false,
   type = "button",
   className = "",
+  id,
+  ariaLabel,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -109,6 +113,8 @@ export function Button({
   disabled?: boolean;
   type?: "button" | "submit";
   className?: string;
+  id?: string;
+  ariaLabel?: string;
 }) {
   const base = "font-mono text-xs uppercase tracking-[0.06em] px-4 py-3 md:py-2.5 min-h-[44px] md:min-h-0 rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
   const variantClass =
@@ -118,7 +124,14 @@ export function Button({
         ? "bg-transparent text-loss border-loss hover:bg-loss/10"
         : "bg-transparent text-text border-border hover:bg-ink-sunken";
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${variantClass} ${className}`}>
+    <button
+      id={id}
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      className={`${base} ${variantClass} ${className}`}
+    >
       {children}
     </button>
   );
@@ -172,16 +185,22 @@ export function SubTabs<T extends string>({
   tabs,
   active,
   onChange,
+  idPrefix,
 }: {
   tabs: { id: T; label: string }[];
   active: T;
   onChange: (id: T) => void;
+  /** Used to generate stable per-tab ids, e.g. `${idPrefix}-tab-${tab.id}`. */
+  idPrefix?: string;
 }) {
   return (
-    <div className="flex items-center gap-1 mb-6 border-b border-border overflow-x-auto">
+    <div role="tablist" className="flex items-center gap-1 mb-6 border-b border-border overflow-x-auto">
       {tabs.map((t) => (
         <button
           key={t.id}
+          id={idPrefix ? `${idPrefix}-tab-${t.id}` : undefined}
+          role="tab"
+          aria-selected={active === t.id}
           onClick={() => onChange(t.id)}
           className={`shrink-0 font-mono text-xs uppercase tracking-[0.06em] px-4 py-3 md:py-2.5 -mb-px border-b-2 cursor-pointer transition-colors ${
             active === t.id

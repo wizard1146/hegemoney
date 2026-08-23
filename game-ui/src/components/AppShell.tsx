@@ -111,7 +111,7 @@ function TopStatBar() {
     { label: STAT_NETWORTH, value: networth.toLocaleString() },
   ];
   return (
-    <div className="flex items-stretch border border-border rounded-md bg-ink-raised overflow-x-auto">
+    <div id="top-stat-bar" role="status" aria-label="Trader resource summary" className="flex items-stretch border border-border rounded-md bg-ink-raised overflow-x-auto">
       {cells.map((c, i) => (
         <div
           key={c.label}
@@ -179,6 +179,8 @@ export function AppShell({
       )}
 
       <aside
+        id="sidebar-nav"
+        aria-label="Primary navigation"
         className={`bg-ink-sunken border-r border-border py-7 flex flex-col gap-6 overflow-y-auto
           fixed inset-y-0 left-0 w-[280px] z-50 transition-transform duration-200 ease-out
           ${navOpen ? "translate-x-0" : "-translate-x-full"}
@@ -193,6 +195,7 @@ export function AppShell({
             </div>
           </div>
           <button
+            id="nav-close-button"
             onClick={() => setNavOpen(false)}
             aria-label="Close navigation"
             className="md:hidden text-text-faint hover:text-text p-1.5 -mr-1.5 -mt-1 cursor-pointer"
@@ -201,7 +204,7 @@ export function AppShell({
           </button>
         </div>
 
-        <nav className="flex flex-col gap-5 px-3">
+        <nav id="site-nav" className="flex flex-col gap-5 px-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               <div className="px-3 mb-1 font-mono text-[10px] tracking-[0.1em] uppercase text-text-faint">
@@ -211,7 +214,9 @@ export function AppShell({
                 {group.items.map((item) => (
                   <button
                     key={item.id}
+                    id={`nav-${item.id}`}
                     onClick={() => navigate(item.id)}
+                    aria-current={active === item.id ? "page" : undefined}
                     className={`flex items-baseline gap-2.5 px-3 py-3 md:py-2.5 rounded text-[14px] md:text-[13.5px] text-left cursor-pointer transition-colors ${
                       active === item.id
                         ? "bg-ink-raised text-text shadow-[inset_2px_0_0_var(--brass)]"
@@ -237,6 +242,7 @@ export function AppShell({
             primary nav elsewhere. */}
         <div className="mt-auto px-3">
           <Link
+            id="nav-settings"
             href="/settings"
             className="flex items-baseline gap-2.5 px-3 py-3 md:py-2.5 rounded text-[14px] md:text-[13.5px] text-left text-text-dim hover:bg-ink-raised hover:text-text transition-colors"
           >
@@ -255,12 +261,13 @@ export function AppShell({
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 pb-24">
+      <main id="main-content" className="flex-1 min-w-0 pb-24">
         {/* Sticky header: mobile hamburger row (mobile only) + TopStatBar (always) */}
-        <div className="sticky top-0 z-30 bg-ink border-b border-border md:border-b-0 px-4 pt-3 pb-3 md:px-14 md:pt-8 md:pb-0 max-w-[1180px]">
+        <div id="app-header" className="sticky top-0 z-30 bg-ink border-b border-border md:border-b-0 px-4 pt-3 pb-3 md:px-14 md:pt-8 md:pb-0 max-w-[1180px]">
           <div className="flex items-center gap-3 mb-3">
             <div className="flex items-center gap-3 md:hidden">
               <button
+                id="nav-open-button"
                 onClick={() => setNavOpen(true)}
                 aria-label="Open navigation"
                 className="text-text p-1.5 -ml-1.5 cursor-pointer"
@@ -271,7 +278,7 @@ export function AppShell({
             </div>
             {/* Persistent identity avatar, GitHub-style -- stays visible even with the
                 mobile nav drawer closed, same placeholder-render logic as The Terminal's portrait. */}
-            <Avatar seed={player.name} size={34} shape="circle" className="ml-auto" />
+            <Avatar id="header-avatar" seed={player.name} size={34} shape="circle" className="ml-auto" />
           </div>
           <TopStatBar />
         </div>

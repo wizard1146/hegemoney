@@ -37,11 +37,11 @@ export function DashboardScreen() {
   }
 
   return (
-    <div>
+    <div id="terminal">
       <SectionHeader
         title={PAGE_TERMINAL}
         dek={`${player.name} · ${player.archetype} archetype · originating from ${player.originCollection} · Fund member`}
-        avatar={<Avatar seed={player.name} size={84} shape="rounded" />}
+        avatar={<Avatar id="terminal-portrait" seed={player.name} size={84} shape="rounded" />}
       />
 
       <BoxSection title="Standing" meta={`Quarter ${player.quarter}`}>
@@ -95,7 +95,7 @@ export function DashboardScreen() {
           )}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={handleGrow} disabled={organicHeadroom <= 0}>
+          <Button id="grow-organically-button" onClick={handleGrow} disabled={organicHeadroom <= 0}>
             {GROWTH_ORGANIC}
           </Button>
           {growMessage && (

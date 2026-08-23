@@ -18,10 +18,12 @@ import { Badge, BoxSection, Button, Card, Mono, ProgressBar } from "@/components
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 function HexField({
+  id,
   label,
   value,
   onChange,
 }: {
+  id: string;
   label: string;
   value: string;
   onChange: (hex: string) => void;
@@ -37,11 +39,17 @@ function HexField({
     setDraft(value);
   }
 
+  const colorId = `${id}-color`;
+  const textId = `${id}-hex`;
+
   return (
     <div>
-      <div className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint mb-1.5">{label}</div>
+      <label htmlFor={colorId} className="block font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint mb-1.5">
+        {label}
+      </label>
       <div className="flex items-center gap-2.5">
         <input
+          id={colorId}
           type="color"
           value={HEX_RE.test(draft) ? draft : value}
           onChange={(e) => {
@@ -49,9 +57,12 @@ function HexField({
             onChange(e.target.value);
           }}
           className="w-10 h-10 rounded border border-border cursor-pointer bg-transparent p-0.5"
-          aria-label={`${label} color picker`}
         />
+        <label htmlFor={textId} className="sr-only">
+          {label}, hex text entry
+        </label>
         <input
+          id={textId}
           type="text"
           value={draft}
           onChange={(e) => {
@@ -68,13 +79,14 @@ function HexField({
   );
 }
 
-function CopyBlock({ title, code }: { title: string; code: string }) {
+function CopyBlock({ id, title, code }: { id: string; title: string; code: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
         <div className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint">{title}</div>
         <Button
+          id={id}
           variant="secondary"
           onClick={() => {
             navigator.clipboard?.writeText(code).then(() => {
@@ -116,7 +128,7 @@ export default function ThemeToolPage() {
   const darkPalette = resolveDarkPalette(tokens);
 
   return (
-    <div className="min-h-screen bg-ink px-5 py-8 md:px-14 md:py-10 max-w-[1100px] mx-auto">
+    <div id="theme-tool" className="min-h-screen bg-ink px-5 py-8 md:px-14 md:py-10 max-w-[1100px] mx-auto">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-2">
         <Link href="/" className="font-mono text-[11px] text-text-faint hover:text-brass">
           &larr; Back to app
@@ -144,6 +156,7 @@ export default function ThemeToolPage() {
             return (
               <button
                 key={preset.id}
+                id={`preset-${preset.id}-button`}
                 onClick={() => apply(preset.tokens)}
                 className={`text-left rounded-md border px-4 py-4 cursor-pointer transition-colors ${
                   active ? "border-brass bg-ink-sunken" : "border-border bg-ink-raised hover:border-brass-soft"
@@ -174,23 +187,31 @@ export default function ThemeToolPage() {
 
       <BoxSection title="Manual fine-tuning" meta="Live-applies as you type">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-          <HexField label="Accent (--brass)" value={tokens.accent} onChange={(hex) => apply({ ...tokens, accent: hex })} />
           <HexField
+            id="accent"
+            label="Accent (--brass)"
+            value={tokens.accent}
+            onChange={(hex) => apply({ ...tokens, accent: hex })}
+          />
+          <HexField
+            id="accent-soft"
             label="Accent soft / hover (--brass-soft)"
             value={tokens.accentSoft}
             onChange={(hex) => apply({ ...tokens, accentSoft: hex })}
           />
           <HexField
+            id="secondary"
             label="Secondary (--wire)"
             value={tokens.secondary}
             onChange={(hex) => apply({ ...tokens, secondary: hex })}
           />
           <div>
-            <div className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint mb-1.5">
+            <label htmlFor="neutral-warmth" className="block font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-faint mb-1.5">
               Neutral warmth
-            </div>
+            </label>
             <div className="flex items-center gap-3">
               <input
+                id="neutral-warmth"
                 type="range"
                 min={0}
                 max={100}
@@ -203,15 +224,17 @@ export default function ThemeToolPage() {
             <p className="text-text-faint text-[12px] mt-1.5 mb-0">0 = today&apos;s cool/muted greys, 100 = warm cream.</p>
           </div>
         </div>
-        <Button variant="secondary" onClick={() => apply(CURRENT_TOKENS)}>
+        <Button id="reset-to-current-button" variant="secondary" onClick={() => apply(CURRENT_TOKENS)}>
           Reset to Current
         </Button>
       </BoxSection>
 
       <BoxSection title="Live preview" meta="Real app components, this page">
         <div className="flex flex-wrap items-center gap-3 mb-5">
-          <Button onClick={() => {}}>Primary action</Button>
-          <Button variant="secondary" onClick={() => {}}>
+          <Button id="preview-primary-button" onClick={() => {}}>
+            Primary action
+          </Button>
+          <Button id="preview-secondary-button" variant="secondary" onClick={() => {}}>
             Secondary
           </Button>
           <Badge tone="locked">Unlocked</Badge>
@@ -233,8 +256,9 @@ export default function ThemeToolPage() {
 
       <BoxSection title="Export" meta="Paste into globals.css to make permanent">
         <div className="flex flex-col gap-5">
-          <CopyBlock title="Light :root block" code={cssBlockFor(lightPalette, ":root")} />
+          <CopyBlock id="copy-light-block-button" title="Light :root block" code={cssBlockFor(lightPalette, ":root")} />
           <CopyBlock
+            id="copy-dark-block-button"
             title="Dark block (proportionally derived, not hand-tuned)"
             code={darkCssBlockFor(darkPalette)}
           />

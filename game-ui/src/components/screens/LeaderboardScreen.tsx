@@ -9,6 +9,10 @@ import { Label, Mono, SectionHeader, Table, td, th } from "../ui";
 type Tab = "traders" | "funds";
 type CollectionFilter = "All" | FoundingCollection;
 
+function slug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 export function LeaderboardScreen() {
   const { player, networth } = useGameState();
   const [tab, setTab] = useState<Tab>("traders");
@@ -40,17 +44,23 @@ export function LeaderboardScreen() {
   }, [filter]);
 
   return (
-    <div>
+    <div id="leaderboard">
       <SectionHeader title="Leaderboard" dek="Ranked standings across every Trader and Fund this Quarter. Filter by originating collection to see a single founding community's field." />
 
-      <div className="flex items-center gap-2 mb-5">
+      <div role="tablist" className="flex items-center gap-2 mb-5">
         <button
+          id="leaderboard-tab-traders"
+          role="tab"
+          aria-selected={tab === "traders"}
           onClick={() => setTab("traders")}
           className={`font-mono text-xs uppercase tracking-wide px-4 py-2.5 md:py-2 rounded-md border cursor-pointer ${tab === "traders" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
         >
           Traders
         </button>
         <button
+          id="leaderboard-tab-funds"
+          role="tab"
+          aria-selected={tab === "funds"}
           onClick={() => setTab("funds")}
           className={`font-mono text-xs uppercase tracking-wide px-4 py-2.5 md:py-2 rounded-md border cursor-pointer ${tab === "funds" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
         >
@@ -59,11 +69,13 @@ export function LeaderboardScreen() {
       </div>
 
       <div className="mb-6">
-        <Label>Filter by originating collection</Label>
-        <div className="flex flex-wrap gap-2 mt-2.5">
+        <Label id="collection-filter-label">Filter by originating collection</Label>
+        <div aria-labelledby="collection-filter-label" className="flex flex-wrap gap-2 mt-2.5">
           {(["All", ...FOUNDING_COLLECTIONS] as CollectionFilter[]).map((c) => (
             <button
               key={c}
+              id={`collection-filter-${slug(c)}`}
+              aria-pressed={filter === c}
               onClick={() => setFilter(c)}
               className={`font-mono text-[11px] uppercase tracking-wide px-3 py-2 md:py-1.5 rounded border cursor-pointer ${filter === c ? "border-wire text-wire" : "border-border text-text-faint hover:text-text-dim"}`}
             >

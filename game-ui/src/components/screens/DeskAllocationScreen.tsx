@@ -74,7 +74,7 @@ export function DeskAllocationScreen() {
   }
 
   return (
-    <div>
+    <div id="desk-allocation">
       <SectionHeader
         title="Desk Allocation"
         dek={`Split your ${RESOURCE_LAND} across the four desks. Allocation must sum to 100%. Reallocating beyond your free ${CREDIT_REALLOCATION} costs Capital and takes real build time, unless you pay double via ${ACTION_RUSH_BUILD_OUT}.`}
@@ -87,6 +87,7 @@ export function DeskAllocationScreen() {
         ]}
         active={tab}
         onChange={setTab}
+        idPrefix="desk-allocation"
       />
 
       {tab === "allocate" ? (
@@ -110,6 +111,7 @@ export function DeskAllocationScreen() {
               />
               <div className="flex flex-wrap items-center gap-3 mt-4">
                 <Button
+                  id="rush-pending-buildout-button"
                   onClick={() => {
                     const res = rushPendingBuildOut();
                     setRushMessage({ ok: res.ok, text: res.message });
@@ -137,9 +139,15 @@ export function DeskAllocationScreen() {
             </Card>
             {!hasFreeCredit && (
               <Card className="!py-3 !px-4 flex-1">
-                <label className="flex items-center justify-between cursor-pointer">
+                <label htmlFor="rush-build-out-toggle" className="flex items-center justify-between cursor-pointer">
                   <Label>{ACTION_RUSH_BUILD_OUT}</Label>
-                  <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} className="w-4 h-4" />
+                  <input
+                    id="rush-build-out-toggle"
+                    type="checkbox"
+                    checked={rush}
+                    onChange={(e) => setRush(e.target.checked)}
+                    className="w-4 h-4"
+                  />
                 </label>
               </Card>
             )}
@@ -160,7 +168,11 @@ export function DeskAllocationScreen() {
                   <p className="text-text-dim text-[13.5px] m-0 mb-4">{meta.blurb}</p>
 
                   <div className="flex items-center gap-3 mb-2">
+                    <label htmlFor={`desk-${meta.key}-range`} className="sr-only">
+                      {meta.name} allocation percentage, slider
+                    </label>
                     <input
+                      id={`desk-${meta.key}-range`}
                       type="range"
                       min={0}
                       max={100}
@@ -168,7 +180,11 @@ export function DeskAllocationScreen() {
                       onChange={(e) => update(meta.key, Number(e.target.value))}
                       className="flex-1"
                     />
+                    <label htmlFor={`desk-${meta.key}-number`} className="sr-only">
+                      {meta.name} allocation percentage, exact value
+                    </label>
                     <input
+                      id={`desk-${meta.key}-number`}
                       type="number"
                       min={0}
                       max={100}
@@ -206,10 +222,10 @@ export function DeskAllocationScreen() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 mt-6">
-            <Button onClick={apply} disabled={!dirty || sum !== 100}>
+            <Button id="apply-allocation-button" onClick={apply} disabled={!dirty || sum !== 100}>
               Apply allocation
             </Button>
-            <Button variant="secondary" onClick={reset} disabled={!dirty}>
+            <Button id="reset-allocation-button" variant="secondary" onClick={reset} disabled={!dirty}>
               Reset
             </Button>
             {message && <span className={`text-sm ${message.ok ? "text-gain" : "text-loss"}`}>{message.text}</span>}

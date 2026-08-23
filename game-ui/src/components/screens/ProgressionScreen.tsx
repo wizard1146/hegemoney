@@ -22,7 +22,7 @@ export function ProgressionScreen() {
   }
 
   return (
-    <div>
+    <div id="rd">
       <SectionHeader
         title={PAGE_RD}
         dek="Four research tracks, grouped from Utopia's ~17 individual science categories down to the four desks -- a quarter-scoped meter per track, plus a permanent Achievement layer underneath that accumulates across every Quarter you've played."
@@ -48,30 +48,43 @@ export function ProgressionScreen() {
         <div className="border-t border-border pt-4">
           <Label>Invest research points</Label>
           <div className="flex items-center gap-4 mt-2.5 mb-3 flex-wrap">
-            <label className="flex items-center gap-1.5 text-sm text-text-dim cursor-pointer">
-              <input type="radio" checked={mode === "even"} onChange={() => setMode("even")} />
+            <label htmlFor="research-mode-even" className="flex items-center gap-1.5 text-sm text-text-dim cursor-pointer">
+              <input id="research-mode-even" type="radio" checked={mode === "even"} onChange={() => setMode("even")} />
               Even split (+{RESEARCH_EVEN_GAIN}% each track)
             </label>
-            <label className="flex items-center gap-1.5 text-sm text-text-dim cursor-pointer">
-              <input type="radio" checked={mode === "focused"} onChange={() => setMode("focused")} />
+            <label htmlFor="research-mode-focused" className="flex items-center gap-1.5 text-sm text-text-dim cursor-pointer">
+              <input
+                id="research-mode-focused"
+                type="radio"
+                checked={mode === "focused"}
+                onChange={() => setMode("focused")}
+              />
               Focused (+{RESEARCH_FOCUSED_GAIN}% one track)
             </label>
             {mode === "focused" && (
-              <select
-                value={focusTrack}
-                onChange={(e) => setFocusTrack(e.target.value as RDTrackName)}
-                className="bg-ink-sunken border border-border rounded px-2 py-1.5 font-mono text-xs text-text"
-              >
-                {RD_TRACKS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              <>
+                <label htmlFor="research-focus-track" className="sr-only">
+                  Track to focus research on
+                </label>
+                <select
+                  id="research-focus-track"
+                  value={focusTrack}
+                  onChange={(e) => setFocusTrack(e.target.value as RDTrackName)}
+                  className="bg-ink-sunken border border-border rounded px-2 py-1.5 font-mono text-xs text-text"
+                >
+                  {RD_TRACKS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={invest}>Invest — {RESEARCH_INVEST_COST.toLocaleString()} Capital</Button>
+            <Button id="invest-research-button" onClick={invest}>
+              Invest — {RESEARCH_INVEST_COST.toLocaleString()} Capital
+            </Button>
             {message && <span className={`text-xs ${message.ok ? "text-gain" : "text-loss"}`}>{message.text}</span>}
           </div>
         </div>

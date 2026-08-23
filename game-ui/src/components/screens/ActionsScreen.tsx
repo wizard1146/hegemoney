@@ -24,6 +24,10 @@ const VERB_META: { verb: Verb; blurb: string; gated: boolean }[] = [
   { verb: VERB_MARKET_MOVE, blurb: "Buffs your position or debuffs a target, fueled by Alpha. Not gated by Networth.", gated: false },
 ];
 
+function slug(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 export function ActionsScreen() {
   const { player, opponents, canTarget, performAction, extractionRange, mdAvailable, mdReserved } = useGameState();
   const [selectedTarget, setSelectedTarget] = useState<OpponentTrader | null>(null);
@@ -42,7 +46,7 @@ export function ActionsScreen() {
   }
 
   return (
-    <div>
+    <div id="the-pit">
       <SectionHeader
         title={PAGE_PIT}
         dek={`Choose a verb, choose a target, commit. The Networth matchmaking band only restricts targeting for the raid verb — ${VERB_ESPIONAGE} and ${VERB_MARKET_MOVE} are open to any target.`}
@@ -78,6 +82,7 @@ export function ActionsScreen() {
         {VERB_META.map((meta) => (
           <button
             key={meta.verb}
+            id={`verb-${slug(meta.verb)}-button`}
             onClick={() => setSelectedVerb(meta.verb)}
             className={`text-left rounded-md border px-5 py-4 cursor-pointer transition-colors ${
               selectedVerb === meta.verb ? "border-brass bg-ink-raised" : "border-border bg-ink-raised hover:border-brass-soft"
@@ -139,6 +144,7 @@ export function ActionsScreen() {
                   </td>
                   <td className={td}>
                     <Button
+                      id={`select-target-${t.id}-button`}
                       variant={isSelected ? "primary" : "secondary"}
                       disabled={!eligible || t.protected}
                       onClick={() => setSelectedTarget(t)}
@@ -170,7 +176,11 @@ export function ActionsScreen() {
               )}
             </div>
           </div>
-          <Button onClick={commit} disabled={!selectedTarget || (gatedVerb && !canTarget(selectedTarget)) || noMdAvailable}>
+          <Button
+            id="commit-action-button"
+            onClick={commit}
+            disabled={!selectedTarget || (gatedVerb && !canTarget(selectedTarget)) || noMdAvailable}
+          >
             Commit {selectedVerb}
           </Button>
         </div>

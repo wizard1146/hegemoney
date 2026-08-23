@@ -10,7 +10,7 @@ export function FundScreen() {
   const fund = FUNDS.find((f) => f.id === player.fundId) ?? FUNDS[0];
 
   return (
-    <div>
+    <div id="fund">
       <div
         className="rounded-md border border-border mb-6 h-28 sm:h-36 flex items-end p-4 sm:p-5 relative overflow-hidden"
         style={{

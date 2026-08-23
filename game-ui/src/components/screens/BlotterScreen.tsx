@@ -20,7 +20,7 @@ export function BlotterScreen() {
   const entries = [...blotter, ...BLOTTER_HISTORY];
 
   return (
-    <div>
+    <div id="blotter">
       <SectionHeader
         title={PAGE_BLOTTER}
         dek="A reverse-chronological log of every order placed this Trader has taken -- reallocations, Organic Growth, hires, raids -- real trading term (a trade blotter is the log of every action taken in a session)."

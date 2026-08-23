@@ -66,11 +66,13 @@ export function Avatar({
   size = 40,
   shape = "circle",
   className = "",
+  id,
 }: {
   seed: string;
   size?: number;
   shape?: "circle" | "rounded";
   className?: string;
+  id?: string;
 }) {
   const spec = useMemo(() => avatarSpecFor(seed), [seed]);
   const gradId = useId();
@@ -78,6 +80,9 @@ export function Avatar({
 
   return (
     <div
+      id={id}
+      role="img"
+      aria-label={`${seed} placeholder avatar`}
       className={`overflow-hidden border border-border shrink-0 ${radiusClass} ${className}`}
       style={{ width: size, height: size }}
       title={`${seed} -- placeholder render, not the real on-chain art`}

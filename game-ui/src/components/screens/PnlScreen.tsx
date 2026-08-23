@@ -69,7 +69,7 @@ export function PnlScreen() {
   }, [actionLog, player.peakNetworth, player.peakScale, player.peakReputation]);
 
   return (
-    <div>
+    <div id="pnl-statement">
       <SectionHeader
         title={PAGE_PNL}
         dek="A breakdown of this Trader's health three ways -- headcount, economy, and trend -- distinct from the live snapshot on The Terminal."

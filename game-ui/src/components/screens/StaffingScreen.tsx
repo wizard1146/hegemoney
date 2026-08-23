@@ -39,7 +39,7 @@ export function StaffingScreen() {
   const nextConsultantCost = consultantCost(player.consultants);
 
   return (
-    <div>
+    <div id="staffing">
       <SectionHeader
         title="Staffing"
         dek={`Hire staff into each role, gated by the matching desk's capacity, or bring on ${ROLE_CONSULTANTS} -- a non-desk-gated way to buy temporary Execution capacity directly with Capital.`}
@@ -52,6 +52,7 @@ export function StaffingScreen() {
         ]}
         active={tab}
         onChange={setTab}
+        idPrefix="staffing"
       />
 
       {tab === "desks" ? (
@@ -84,6 +85,7 @@ export function StaffingScreen() {
 
                   <div className="flex flex-wrap items-center gap-3 mt-4">
                     <Button
+                      id={`hire-${meta.key}-button`}
                       onClick={() => {
                         const res = hireStaff(meta.key);
                         setMessage({ ok: res.ok, text: res.message, role: meta.role });
@@ -92,7 +94,12 @@ export function StaffingScreen() {
                     >
                       Hire — {cost.toLocaleString()} Capital
                     </Button>
-                    <Button variant="secondary" onClick={() => fireStaff(meta.key)} disabled={current === 0}>
+                    <Button
+                      id={`fire-${meta.key}-button`}
+                      variant="secondary"
+                      onClick={() => fireStaff(meta.key)}
+                      disabled={current === 0}
+                    >
                       Let go
                     </Button>
                   </div>
@@ -134,6 +141,7 @@ export function StaffingScreen() {
 
             <div className="flex flex-wrap items-center gap-3 mt-4">
               <Button
+                id="engage-consultant-button"
                 onClick={() => {
                   const res = hireConsultant();
                   setConsultantMessage({ ok: res.ok, text: res.message });
@@ -141,7 +149,12 @@ export function StaffingScreen() {
               >
                 Engage — {nextConsultantCost.toLocaleString()} Capital
               </Button>
-              <Button variant="secondary" onClick={releaseConsultant} disabled={player.consultants === 0}>
+              <Button
+                id="release-consultant-button"
+                variant="secondary"
+                onClick={releaseConsultant}
+                disabled={player.consultants === 0}
+              >
                 Release one
               </Button>
             </div>

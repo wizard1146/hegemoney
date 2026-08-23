@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useGameState } from "@/lib/gameState";
 import { Avatar } from "./Avatar";
@@ -230,7 +231,21 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className="mt-auto px-6 font-mono text-[10.5px] text-text-faint leading-relaxed">
+        {/* Standalone, not one of the grouped nav sections above -- a real
+            Next.js route (not the SPA's view-switching), pushed to the
+            bottom of the nav the way settings links commonly sit apart from
+            primary nav elsewhere. */}
+        <div className="mt-auto px-3">
+          <Link
+            href="/settings"
+            className="flex items-baseline gap-2.5 px-3 py-3 md:py-2.5 rounded text-[14px] md:text-[13.5px] text-left text-text-dim hover:bg-ink-raised hover:text-text transition-colors"
+          >
+            <span className="font-mono text-[10.5px] min-w-[22px] text-text-faint">--</span>
+            Settings
+          </Link>
+        </div>
+
+        <div className="px-6 font-mono text-[10.5px] text-text-faint leading-relaxed">
           <div>
             {RESOURCE_REPUTATION}: <span className="text-text">{player.reputation}</span>
           </div>

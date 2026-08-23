@@ -2,28 +2,36 @@
 
 /*
   Palette + type tokens, evolved from design-tools/design-doc.html for visual
-  lineage (Newsreader serif + IBM Plex Sans/Mono, a muted green accent) but
-  restyled as a light-first, neutral "modern SaaS dashboard" rather than a
-  dark ledger skin: off-white/grey dominant, the green accent used sparingly
-  (active-nav indicator, primary buttons, a few positive highlights) instead
-  of as the page's base color. A dark variant is kept for users with an OS
-  dark preference, but light is the default look the page opens in.
+  lineage (Newsreader serif + IBM Plex Sans/Mono) but restyled as a
+  light-first, neutral "modern SaaS dashboard" rather than a dark ledger
+  skin: off-white/grey dominant, the accent used sparingly (active-nav
+  indicator, primary buttons, a few positive highlights) instead of as the
+  page's base color.
+
+  Accent is the "RH Lime" preset from the /theme tool (src/lib/theme.ts),
+  with accent itself overridden to a punchy Robinhood-lean yellow-green
+  (#c9f222) per direct instruction -- high luminance, so --on-accent is dark
+  text, not white, to keep button labels readable. Re-tune from /theme any
+  time; that tool's "RH Lime" preset (before the accent override) plus this
+  file's values should stay in sync if the default ever changes again. A
+  dark variant is kept for users with an OS dark preference, but light is
+  the default look the page opens in.
 */
 :root {
-  --ink: #fafaf9;
+  --ink: #fcfcfa;
   --ink-raised: #ffffff;
-  --ink-sunken: #f1f1ee;
-  --text: #1c1e1a;
-  --text-dim: #5b5e56;
-  --text-faint: #8b8e84;
-  --border: #e3e4de;
-  --brass: #2e7d46;
-  --brass-soft: #3f9059;
-  --wire: #92721f;
+  --ink-sunken: #f5f5ef;
+  --text: #22211b;
+  --text-dim: #646254;
+  --text-faint: #979587;
+  --border: #e7e6dc;
+  --brass: #c9f222;
+  --brass-soft: #4cc55e;
+  --wire: #c28f1c;
   --gain: #1f8a5f;
   --loss: #b23b32;
-  --mono-bg: #f1f1ee;
-  --on-accent: #ffffff;
+  --mono-bg: #f5f5ef;
+  --on-accent: #12160f;
 
   --font-display: var(--font-display), Georgia, "Times New Roman", serif;
   --font-body: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
@@ -32,38 +40,38 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #12160f;
-    --ink-raised: #1a1f16;
-    --ink-sunken: #0d100b;
-    --text: #e6e9df;
-    --text-dim: #a3a897;
-    --text-faint: #6b7061;
-    --border: #2a3123;
-    --brass: #4eb06a;
-    --brass-soft: #6fae7e;
-    --wire: #c7a94e;
+    --ink: #1a190f;
+    --ink-raised: #252516;
+    --ink-sunken: #12110a;
+    --text: #ecebe4;
+    --text-dim: #b4b29c;
+    --text-faint: #807c61;
+    --border: #353422;
+    --brass: #daf765;
+    --brass-soft: #e3f98c;
+    --wire: #ebb844;
     --gain: #5fae95;
     --loss: #c77a6c;
-    --mono-bg: #171c13;
-    --on-accent: #0d100b;
+    --mono-bg: #1e1e12;
+    --on-accent: #12160f;
   }
 }
 
 :root[data-theme="dark"] {
-  --ink: #12160f;
-  --ink-raised: #1a1f16;
-  --ink-sunken: #0d100b;
-  --text: #e6e9df;
-  --text-dim: #a3a897;
-  --text-faint: #6b7061;
-  --border: #2a3123;
-  --brass: #4eb06a;
-  --brass-soft: #6fae7e;
-  --wire: #c7a94e;
+  --ink: #1a190f;
+  --ink-raised: #252516;
+  --ink-sunken: #12110a;
+  --text: #ecebe4;
+  --text-dim: #b4b29c;
+  --text-faint: #807c61;
+  --border: #353422;
+  --brass: #daf765;
+  --brass-soft: #e3f98c;
+  --wire: #ebb844;
   --gain: #5fae95;
   --loss: #c77a6c;
-  --mono-bg: #171c13;
-  --on-accent: #0d100b;
+  --mono-bg: #1e1e12;
+  --on-accent: #12160f;
 }
 
 @theme inline {

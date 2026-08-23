@@ -27,12 +27,18 @@ export interface ThemePreset {
   tokens: ThemeTokens;
 }
 
-/** Today's hardcoded globals.css values, as a ThemeTokens -- the comparison baseline. */
+/**
+ * Today's hardcoded globals.css values, as a ThemeTokens -- the comparison
+ * baseline. Ships as the RH Lime preset's tokens with accent overridden to
+ * #c9f222 (a punchy Robinhood-lean yellow-lime), per direct instruction to
+ * make that the app's actual out-of-the-box look, not just a selectable
+ * option. Keep this in sync with globals.css's :root block if it changes.
+ */
 export const CURRENT_TOKENS: ThemeTokens = {
-  accent: "#2e7d46",
-  accentSoft: "#3f9059",
-  secondary: "#92721f",
-  neutralWarmth: 0,
+  accent: "#c9f222",
+  accentSoft: "#4cc55e",
+  secondary: "#c28f1c",
+  neutralWarmth: 65,
 };
 
 // --- color math -------------------------------------------------------
@@ -283,7 +289,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: "current",
     name: "Current",
-    blurb: "Today's values -- muted forest green, cool neutrals. Comparison baseline.",
+    blurb: "Today's shipped default -- RH Lime's neutrals/secondary with a punchy yellow-lime accent. Comparison baseline.",
     tokens: CURRENT_TOKENS,
   },
   {

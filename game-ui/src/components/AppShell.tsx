@@ -113,19 +113,38 @@ function TopStatBar() {
       {cells.map((c, i) => (
         <div
           key={c.label}
-          className={`flex flex-col justify-center px-5 py-3 min-w-[118px] shrink-0 ${i > 0 ? "border-l border-border" : ""}`}
+          className={`flex flex-col justify-center px-4 md:px-5 py-2.5 md:py-3 min-w-[104px] md:min-w-[118px] shrink-0 ${i > 0 ? "border-l border-border" : ""}`}
         >
           <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-faint mb-1">{c.label}</span>
-          <span className="font-mono text-[17px] tabular-nums text-text">{c.value}</span>
+          <span className="font-mono text-[15px] md:text-[17px] tabular-nums text-text">{c.value}</span>
         </div>
       ))}
-      <div className="flex flex-col justify-center px-5 py-3 min-w-[150px] shrink-0 border-l border-border ml-auto text-right">
+      <div className="flex flex-col justify-center px-4 md:px-5 py-2.5 md:py-3 min-w-[136px] md:min-w-[150px] shrink-0 border-l border-border ml-auto text-right">
         <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-faint mb-1">
           Quarter {player.quarter}
         </span>
         <span className="font-mono text-[13px] tabular-nums text-text">{player.quarterHoursRemaining}h remaining</span>
       </div>
     </div>
+  );
+}
+
+function HamburgerIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <line x1="2.5" y1="5.5" x2="17.5" y2="5.5" />
+      <line x1="2.5" y1="10" x2="17.5" y2="10" />
+      <line x1="2.5" y1="14.5" x2="17.5" y2="14.5" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <line x1="3" y1="3" x2="15" y2="15" />
+      <line x1="15" y1="3" x2="3" y2="15" />
+    </svg>
   );
 }
 
@@ -139,16 +158,45 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const { player } = useGameState();
+  const [navOpen, setNavOpen] = useState(false);
+
+  function navigate(id: ViewId) {
+    onNavigate(id);
+    setNavOpen(false);
+  }
 
   return (
-    <div className="grid min-h-screen" style={{ gridTemplateColumns: "248px 1fr" }}>
-      <aside className="bg-ink-sunken border-r border-border py-7 flex flex-col gap-6 sticky top-0 h-screen overflow-y-auto">
-        <div className="px-6 flex flex-col gap-1">
-          <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
-          <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
-          <div className="font-mono text-[11px] text-text-faint tracking-[0.02em]">
-            {player.name} · {player.archetype}
+    <div className="flex flex-col md:flex-row min-h-screen">
+      {/* Mobile nav backdrop */}
+      {navOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40 md:hidden"
+          onClick={() => setNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`bg-ink-sunken border-r border-border py-7 flex flex-col gap-6 overflow-y-auto
+          fixed inset-y-0 left-0 w-[280px] z-50 transition-transform duration-200 ease-out
+          ${navOpen ? "translate-x-0" : "-translate-x-full"}
+          md:static md:translate-x-0 md:w-[248px] md:shrink-0 md:sticky md:top-0 md:h-screen md:z-auto`}
+      >
+        <div className="px-6 flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
+            <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
+            <div className="font-mono text-[11px] text-text-faint tracking-[0.02em]">
+              {player.name} · {player.archetype}
+            </div>
           </div>
+          <button
+            onClick={() => setNavOpen(false)}
+            aria-label="Close navigation"
+            className="md:hidden text-text-faint hover:text-text p-1.5 -mr-1.5 -mt-1 cursor-pointer"
+          >
+            <CloseIcon />
+          </button>
         </div>
 
         <nav className="flex flex-col gap-5 px-3">
@@ -161,8 +209,8 @@ export function AppShell({
                 {group.items.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => onNavigate(item.id)}
-                    className={`flex items-baseline gap-2.5 px-3 py-2.5 rounded text-[13.5px] text-left cursor-pointer transition-colors ${
+                    onClick={() => navigate(item.id)}
+                    className={`flex items-baseline gap-2.5 px-3 py-3 md:py-2.5 rounded text-[14px] md:text-[13.5px] text-left cursor-pointer transition-colors ${
                       active === item.id
                         ? "bg-ink-raised text-text shadow-[inset_2px_0_0_var(--brass)]"
                         : "text-text-dim hover:bg-ink-raised hover:text-text"
@@ -191,15 +239,31 @@ export function AppShell({
         </div>
       </aside>
 
-      <main className="px-14 py-8 pb-24 max-w-[1180px]">
-        <TopStatBar />
-        <div className="flex items-center justify-between mt-2.5 mb-8">
-          <span className="font-mono text-[10.5px] text-text-faint">
-            {player.name} <span className="text-brass mx-1">·</span> {player.archetype}
-          </span>
-          <LastUpdatedIndicator />
+      <main className="flex-1 min-w-0 pb-24">
+        {/* Sticky header: mobile hamburger row (mobile only) + TopStatBar (always) */}
+        <div className="sticky top-0 z-30 bg-ink border-b border-border md:border-b-0 px-4 pt-3 pb-3 md:px-14 md:pt-8 md:pb-0 max-w-[1180px]">
+          <div className="flex items-center gap-3 mb-3 md:hidden">
+            <button
+              onClick={() => setNavOpen(true)}
+              aria-label="Open navigation"
+              className="text-text p-1.5 -ml-1.5 cursor-pointer"
+            >
+              <HamburgerIcon />
+            </button>
+            <span className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</span>
+          </div>
+          <TopStatBar />
         </div>
-        {children}
+
+        <div className="px-4 md:px-14 max-w-[1180px]">
+          <div className="flex items-center justify-between mt-2.5 mb-8 flex-wrap gap-2">
+            <span className="font-mono text-[10.5px] text-text-faint">
+              {player.name} <span className="text-brass mx-1">·</span> {player.archetype}
+            </span>
+            <LastUpdatedIndicator />
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   );

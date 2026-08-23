@@ -74,7 +74,7 @@ export function ActionsScreen() {
         )}
       </BoxSection>
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         {VERB_META.map((meta) => (
           <button
             key={meta.verb}
@@ -186,7 +186,7 @@ export function ActionsScreen() {
             </div>
             <p className="text-sm text-text mt-1.5 mb-2.5">{lastResult.narrative}</p>
             {!lastResult.blocked && (
-              <div className="flex gap-5 text-xs font-mono text-text-dim">
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-mono text-text-dim">
                 <span>Capital <Mono className={lastResult.capitalDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.capitalDelta >= 0 ? "+" : ""}{lastResult.capitalDelta.toLocaleString()}</Mono></span>
                 <span>{RESOURCE_LAND} <Mono className={lastResult.scaleDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.scaleDelta >= 0 ? "+" : ""}{lastResult.scaleDelta.toLocaleString()}</Mono></span>
                 <span>{RESOURCE_REPUTATION} <Mono className={lastResult.reputationDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.reputationDelta >= 0 ? "+" : ""}{lastResult.reputationDelta}</Mono></span>

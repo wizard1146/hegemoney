@@ -43,15 +43,15 @@ export function DashboardScreen() {
       />
 
       <BoxSection title="Standing" meta={`Quarter ${player.quarter}`}>
-        <div className="grid grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           <div>
             <div className="text-xs text-text-faint mb-1">{STAT_NETWORTH}</div>
-            <Mono className="text-2xl text-gain">{networth.toLocaleString()}</Mono>
+            <Mono className="text-xl md:text-2xl text-gain">{networth.toLocaleString()}</Mono>
             <div className="text-xs text-text-faint mt-1">peak: {player.peakNetworth.toLocaleString()}</div>
           </div>
           <div>
             <div className="text-xs text-text-faint mb-1">{RESOURCE_REPUTATION}</div>
-            <Mono className={player.reputation >= 60 ? "text-gain text-2xl" : "text-loss text-2xl"}>
+            <Mono className={player.reputation >= 60 ? "text-gain text-xl md:text-2xl" : "text-loss text-xl md:text-2xl"}>
               {player.reputation} / 100
             </Mono>
             <div className="text-xs text-text-faint mt-1">{player.reputation >= 60 ? "in good standing" : "under scrutiny"}</div>
@@ -69,7 +69,7 @@ export function DashboardScreen() {
       </BoxSection>
 
       <BoxSection title={RESOURCE_LAND} meta={`${STAT_TAM_SHORT} ${player.tam.toLocaleString()}`}>
-        <div className="flex items-baseline justify-between mb-2">
+        <div className="flex items-baseline justify-between flex-wrap gap-1.5 mb-2">
           <div>
             <Mono className="text-2xl text-text">{Math.round(player.scale).toLocaleString()}</Mono>
             <span className="text-text-faint text-xs ml-2">of {player.tam.toLocaleString()} {STAT_TAM_SHORT}</span>
@@ -92,7 +92,7 @@ export function DashboardScreen() {
             </>
           )}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button onClick={handleGrow} disabled={organicHeadroom <= 0}>
             {GROWTH_ORGANIC}
           </Button>
@@ -115,12 +115,12 @@ export function DashboardScreen() {
       </BoxSection>
 
       <BoxSection title={MECHANIC_CONTINGENCY_STAFFING} meta={`${STAT_ALERT_LEVEL} ${player.alertLevel}`}>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6">
           <div>
             <div className="text-xs text-text-faint mb-1">{STAT_ALERT_LEVEL}</div>
             <Mono className={player.alertLevel >= 50 ? "text-loss text-xl" : "text-wire text-xl"}>{player.alertLevel} / 100</Mono>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 w-full">
             <ProgressBar value={player.alertLevel} tone={player.alertLevel >= 50 ? "loss" : "wire"} height={6} />
             <p className="text-text-dim text-[13px] mt-2.5 mb-0">
               Idle Capital passively converts into Execution capacity as {STAT_ALERT_LEVEL} rises with recent incoming

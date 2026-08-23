@@ -29,7 +29,7 @@ export function ProgressionScreen() {
       />
 
       <BoxSection title={`${PAGE_RD} tracks`} meta={`Quarter ${player.quarter}`}>
-        <div className="grid grid-cols-2 gap-4 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
           {RD_TRACKS.map((track) => {
             const progress = player.researchTracks[track];
             return (
@@ -70,7 +70,7 @@ export function ProgressionScreen() {
               </select>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button onClick={invest}>Invest — {RESEARCH_INVEST_COST.toLocaleString()} Capital</Button>
             {message && <span className={`text-xs ${message.ok ? "text-gain" : "text-loss"}`}>{message.text}</span>}
           </div>
@@ -82,7 +82,7 @@ export function ProgressionScreen() {
         {categories.map((cat) => (
           <div key={cat}>
             <div className="font-mono text-[11px] tracking-[0.08em] uppercase text-text-faint mb-3">{cat}</div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ACHIEVEMENTS.filter((a) => a.category === cat).map((a) => (
                 <div
                   key={a.id}
@@ -108,8 +108,8 @@ export function ProgressionScreen() {
       </p>
       <div className="flex flex-col gap-3">
         {QUARTER_HISTORY.map((q) => (
-          <div key={q.quarter} className="flex items-center gap-5 rounded-md border border-border bg-ink-raised px-5 py-3.5">
-            <div className="font-mono text-text-faint text-sm w-16 shrink-0">Q{q.quarter}</div>
+          <div key={q.quarter} className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 rounded-md border border-border bg-ink-raised px-4 sm:px-5 py-3.5">
+            <div className="font-mono text-text-faint text-sm sm:w-16 shrink-0">Q{q.quarter}</div>
             <div className="flex-1">
               <div className="text-sm">
                 <span className="text-text">{q.archetype}</span>
@@ -117,9 +117,9 @@ export function ProgressionScreen() {
               </div>
               <div className="text-text-dim text-xs mt-0.5">{q.headline}</div>
             </div>
-            <div className="text-right shrink-0">
+            <div className="sm:text-right shrink-0">
               <Mono className="text-text">{q.finalNetworth.toLocaleString()}</Mono>
-              <div className="text-text-faint text-xs font-mono">rank #{q.rank}</div>
+              <span className="text-text-faint text-xs font-mono sm:block sm:mt-0"> rank #{q.rank}</span>
             </div>
           </div>
         ))}

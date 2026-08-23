@@ -32,9 +32,9 @@ export function BlotterScreen() {
         ) : (
           <ul className="flex flex-col gap-0 m-0 p-0 list-none">
             {entries.map((e) => (
-              <li key={e.id} className="flex items-start gap-4 py-3 border-b border-border last:border-0">
-                <span className="font-mono text-[11px] text-text-faint w-32 shrink-0 pt-0.5">{e.timestamp}</span>
-                <span className="shrink-0 pt-0.5">
+              <li key={e.id} className="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 py-3 border-b border-border last:border-0">
+                <span className="flex items-center gap-2.5 sm:contents">
+                  <span className="font-mono text-[11px] text-text-faint sm:w-32 shrink-0 sm:pt-0.5">{e.timestamp}</span>
                   <Badge tone={CATEGORY_TONE[e.category]}>{e.category}</Badge>
                 </span>
                 <span className="text-sm text-text">{e.label}</span>

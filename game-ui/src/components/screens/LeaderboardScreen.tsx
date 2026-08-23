@@ -46,13 +46,13 @@ export function LeaderboardScreen() {
       <div className="flex items-center gap-2 mb-5">
         <button
           onClick={() => setTab("traders")}
-          className={`font-mono text-xs uppercase tracking-wide px-4 py-2 rounded-md border cursor-pointer ${tab === "traders" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
+          className={`font-mono text-xs uppercase tracking-wide px-4 py-2.5 md:py-2 rounded-md border cursor-pointer ${tab === "traders" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
         >
           Traders
         </button>
         <button
           onClick={() => setTab("funds")}
-          className={`font-mono text-xs uppercase tracking-wide px-4 py-2 rounded-md border cursor-pointer ${tab === "funds" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
+          className={`font-mono text-xs uppercase tracking-wide px-4 py-2.5 md:py-2 rounded-md border cursor-pointer ${tab === "funds" ? "border-brass bg-ink-raised text-text" : "border-border bg-transparent text-text-dim"}`}
         >
           Funds
         </button>
@@ -65,7 +65,7 @@ export function LeaderboardScreen() {
             <button
               key={c}
               onClick={() => setFilter(c)}
-              className={`font-mono text-[11px] uppercase tracking-wide px-3 py-1.5 rounded border cursor-pointer ${filter === c ? "border-wire text-wire" : "border-border text-text-faint hover:text-text-dim"}`}
+              className={`font-mono text-[11px] uppercase tracking-wide px-3 py-2 md:py-1.5 rounded border cursor-pointer ${filter === c ? "border-wire text-wire" : "border-border text-text-faint hover:text-text-dim"}`}
             >
               {c}
             </button>

@@ -62,7 +62,7 @@ export function StaffingScreen() {
             </div>
           </BoxSection>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {ROLE_META.map((meta) => {
               const deskPct = player.deskAllocation[meta.deskPctKey];
               const max = maxStaffForDesk(player.scale, deskPct);
@@ -82,7 +82,7 @@ export function StaffingScreen() {
                   </div>
                   <ProgressBar value={current} max={Math.max(max, 1)} height={6} tone={atCap ? "wire" : "brass"} />
 
-                  <div className="flex items-center gap-3 mt-4">
+                  <div className="flex flex-wrap items-center gap-3 mt-4">
                     <Button
                       onClick={() => {
                         const res = hireStaff(meta.key);
@@ -132,7 +132,7 @@ export function StaffingScreen() {
             </div>
             <ProgressBar value={Math.min(player.consultants, 10)} max={10} height={6} tone="wire" />
 
-            <div className="flex items-center gap-3 mt-4">
+            <div className="flex flex-wrap items-center gap-3 mt-4">
               <Button
                 onClick={() => {
                   const res = hireConsultant();

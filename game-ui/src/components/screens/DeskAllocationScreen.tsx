@@ -108,7 +108,7 @@ export function DeskAllocationScreen() {
                 tone="wire"
                 height={6}
               />
-              <div className="flex items-center gap-3 mt-4">
+              <div className="flex flex-wrap items-center gap-3 mt-4">
                 <Button
                   onClick={() => {
                     const res = rushPendingBuildOut();
@@ -122,7 +122,7 @@ export function DeskAllocationScreen() {
             </BoxSection>
           )}
 
-          <div className="flex items-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-6">
             <Card className="!py-3 !px-4 flex-1">
               <div className="flex items-center justify-between">
                 <Label>Allocation total</Label>
@@ -145,7 +145,7 @@ export function DeskAllocationScreen() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {DESK_META.map((meta) => {
               const capacity = deskCapacity(player.scale, draft[meta.key]);
               const staffCount = player.staffing[DESK_KEY_TO_STAFF_KEY[meta.key]];
@@ -205,7 +205,7 @@ export function DeskAllocationScreen() {
             })}
           </div>
 
-          <div className="flex items-center gap-3 mt-6">
+          <div className="flex flex-wrap items-center gap-3 mt-6">
             <Button onClick={apply} disabled={!dirty || sum !== 100}>
               Apply allocation
             </Button>

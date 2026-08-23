@@ -12,7 +12,7 @@ export function FundScreen() {
   return (
     <div>
       <div
-        className="rounded-md border border-border mb-6 h-36 flex items-end p-5 relative overflow-hidden"
+        className="rounded-md border border-border mb-6 h-28 sm:h-36 flex items-end p-4 sm:p-5 relative overflow-hidden"
         style={{
           background: `linear-gradient(135deg, hsl(${fund.letterheadHue} 45% 30%), hsl(${fund.letterheadHue + 40} 40% 18%))`,
         }}
@@ -21,13 +21,13 @@ export function FundScreen() {
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 14px)" }} />
         <div className="relative">
           <div className="font-mono text-[10px] tracking-[0.1em] uppercase text-white/70 mb-1">{FUND_LETTERHEAD} (placeholder)</div>
-          <div className="text-white text-2xl" style={{ fontFamily: "var(--font-display)" }}>{fund.name}</div>
+          <div className="text-white text-xl sm:text-2xl" style={{ fontFamily: "var(--font-display)" }}>{fund.name}</div>
         </div>
       </div>
 
       <SectionHeader title={fund.name} dek={`${fund.tag} · ${fund.joinPolicy} · ${fund.memberCount} / ${fund.memberCap} members · originating community: ${fund.originCollection ?? "Mixed"}`} />
 
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <StatTile label="Aggregate Networth" value={fund.aggregateNetworth.toLocaleString()} tone="gain" />
         <StatTile label="Leaderboard rank" value={`#${fund.leaderboardRank}`} tone="wire" />
         <StatTile label={`Pooled ${RESOURCE_CAPITAL}`} value={fund.pooled.capital.toLocaleString()} />
@@ -66,7 +66,7 @@ export function FundScreen() {
 
       <Card className="mb-8">
         <Label>Fund pool</Label>
-        <div className="flex gap-8 mt-3">
+        <div className="flex flex-wrap gap-6 sm:gap-8 mt-3">
           <div>
             <div className="text-xs text-text-faint mb-1">{RESOURCE_CAPITAL}</div>
             <Mono className="text-2xl text-gain">{fund.pooled.capital.toLocaleString()}</Mono>

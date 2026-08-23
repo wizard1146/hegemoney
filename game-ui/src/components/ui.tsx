@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-md border border-border bg-ink-raised px-5 py-5 ${className}`}>{children}</div>
+    <div className={`rounded-md border border-border bg-ink-raised px-4 py-4 md:px-5 md:py-5 ${className}`}>{children}</div>
   );
 }
 
 export function SectionHeader({ title, dek }: { title: string; dek?: string }) {
   return (
-    <div className="mb-7">
-      <h2 className="text-[32px] mb-1.5">{title}</h2>
-      {dek && <p className="text-text-dim text-[15.5px] max-w-[62ch] m-0">{dek}</p>}
+    <div className="mb-6 md:mb-7">
+      <h2 className="text-[26px] md:text-[32px] mb-1.5">{title}</h2>
+      {dek && <p className="text-text-dim text-[14.5px] md:text-[15.5px] max-w-[62ch] m-0">{dek}</p>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function Button({
   type?: "button" | "submit";
   className?: string;
 }) {
-  const base = "font-mono text-xs uppercase tracking-[0.06em] px-4 py-2.5 rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
+  const base = "font-mono text-xs uppercase tracking-[0.06em] px-4 py-3 md:py-2.5 min-h-[44px] md:min-h-0 rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
   const variantClass =
     variant === "primary"
       ? "bg-brass text-on-accent border-brass hover:bg-brass-soft"
@@ -145,11 +145,11 @@ export function BoxSection({
 }) {
   return (
     <div className={`rounded-md border border-border bg-ink-raised overflow-hidden mb-4 ${className}`}>
-      <div className="flex items-center justify-between px-4 py-2 bg-ink-sunken border-b border-border">
+      <div className="flex items-center justify-between flex-wrap gap-1 px-4 py-2 bg-ink-sunken border-b border-border">
         <span className="font-mono text-[10.5px] tracking-[0.08em] uppercase text-text-dim">{title}</span>
         {meta && <span className="font-mono text-[10.5px] text-text-faint">{meta}</span>}
       </div>
-      <div className="px-5 py-4">{children}</div>
+      <div className="px-4 md:px-5 py-4 overflow-x-auto">{children}</div>
     </div>
   );
 }
@@ -169,12 +169,12 @@ export function SubTabs<T extends string>({
   onChange: (id: T) => void;
 }) {
   return (
-    <div className="flex items-center gap-1 mb-6 border-b border-border">
+    <div className="flex items-center gap-1 mb-6 border-b border-border overflow-x-auto">
       {tabs.map((t) => (
         <button
           key={t.id}
           onClick={() => onChange(t.id)}
-          className={`font-mono text-xs uppercase tracking-[0.06em] px-4 py-2.5 -mb-px border-b-2 cursor-pointer transition-colors ${
+          className={`shrink-0 font-mono text-xs uppercase tracking-[0.06em] px-4 py-3 md:py-2.5 -mb-px border-b-2 cursor-pointer transition-colors ${
             active === t.id
               ? "border-brass text-text"
               : "border-transparent text-text-faint hover:text-text-dim"

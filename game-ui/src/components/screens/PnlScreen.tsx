@@ -106,7 +106,7 @@ export function PnlScreen() {
       </BoxSection>
 
       <BoxSection title="Economy">
-        <div className="grid grid-cols-2 gap-6 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mb-5">
           <div>
             <div className="text-xs text-text-faint mb-1">Income</div>
             <Mono className="text-2xl text-gain">+{income.toLocaleString()}</Mono>
@@ -118,7 +118,7 @@ export function PnlScreen() {
             <div className="text-xs text-text-faint mt-1">upkeep, offset by Compliance desk allocation</div>
           </div>
         </div>
-        <div className="border-t border-border pt-4 grid grid-cols-4 gap-6">
+        <div className="border-t border-border pt-4 grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           <div>
             <div className="text-xs text-text-faint mb-1">{STAT_NETWORTH}</div>
             <Mono className="text-lg text-text">{networth.toLocaleString()}</Mono>
@@ -165,7 +165,7 @@ export function PnlScreen() {
       </BoxSection>
 
       <BoxSection title={PAGE_CAREER_STATS} meta="Lifetime record">
-        <div className="grid grid-cols-3 gap-6 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 mb-5">
           <div>
             <div className="text-xs text-text-faint mb-1">Peak {STAT_NETWORTH}</div>
             <Mono className="text-lg text-gain">{career.peakNetworth.toLocaleString()}</Mono>

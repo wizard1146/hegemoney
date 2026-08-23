@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useGameState } from "@/lib/gameState";
+import { Avatar } from "./Avatar";
 import {
   GROUP_EXECUTION_DESK,
   GROUP_FRONT_OFFICE,
@@ -242,15 +243,20 @@ export function AppShell({
       <main className="flex-1 min-w-0 pb-24">
         {/* Sticky header: mobile hamburger row (mobile only) + TopStatBar (always) */}
         <div className="sticky top-0 z-30 bg-ink border-b border-border md:border-b-0 px-4 pt-3 pb-3 md:px-14 md:pt-8 md:pb-0 max-w-[1180px]">
-          <div className="flex items-center gap-3 mb-3 md:hidden">
-            <button
-              onClick={() => setNavOpen(true)}
-              aria-label="Open navigation"
-              className="text-text p-1.5 -ml-1.5 cursor-pointer"
-            >
-              <HamburgerIcon />
-            </button>
-            <span className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</span>
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 md:hidden">
+              <button
+                onClick={() => setNavOpen(true)}
+                aria-label="Open navigation"
+                className="text-text p-1.5 -ml-1.5 cursor-pointer"
+              >
+                <HamburgerIcon />
+              </button>
+              <span className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</span>
+            </div>
+            {/* Persistent identity avatar, GitHub-style -- stays visible even with the
+                mobile nav drawer closed, same placeholder-render logic as The Terminal's portrait. */}
+            <Avatar seed={player.name} size={34} shape="circle" className="ml-auto" />
           </div>
           <TopStatBar />
         </div>

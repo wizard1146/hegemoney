@@ -6,11 +6,20 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   );
 }
 
-export function SectionHeader({ title, dek }: { title: string; dek?: string }) {
-  return (
-    <div className="mb-6 md:mb-7">
+export function SectionHeader({ title, dek, avatar }: { title: string; dek?: string; avatar?: ReactNode }) {
+  const heading = (
+    <div className="min-w-0">
       <h2 className="text-[26px] md:text-[32px] mb-1.5">{title}</h2>
       {dek && <p className="text-text-dim text-[14.5px] md:text-[15.5px] max-w-[62ch] m-0">{dek}</p>}
+    </div>
+  );
+  if (!avatar) {
+    return <div className="mb-6 md:mb-7">{heading}</div>;
+  }
+  return (
+    <div className="flex items-center gap-4 md:gap-5 mb-6 md:mb-7">
+      {avatar}
+      {heading}
     </div>
   );
 }

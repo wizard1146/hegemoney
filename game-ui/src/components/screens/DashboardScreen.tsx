@@ -17,6 +17,7 @@ import {
   VERB_RAID,
 } from "@/lib/terminology";
 import { BoxSection, Button, Mono, ProgressBar, SectionHeader } from "../ui";
+import { Avatar } from "../Avatar";
 import { DESK_KEY_TO_NAME, type DeskKey } from "@/lib/types";
 import { useState } from "react";
 
@@ -40,6 +41,7 @@ export function DashboardScreen() {
       <SectionHeader
         title={PAGE_TERMINAL}
         dek={`${player.name} · ${player.archetype} archetype · originating from ${player.originCollection} · Fund member`}
+        avatar={<Avatar seed={player.name} size={84} shape="rounded" />}
       />
 
       <BoxSection title="Standing" meta={`Quarter ${player.quarter}`}>

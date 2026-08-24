@@ -154,6 +154,170 @@ This reduces but does not eliminate the risk. **Do not build this piece
 until it's been run past a lawyer.** Treat it as out of scope for v1
 unless/until that happens.
 
+### Tactical Edge — a modest, fixed bonus for verified real-asset holdings
+
+A second, narrower attempt at "real" substance, reached after a long
+legal back-and-forth that rejected several louder versions first — kept
+here so the trail of what was rejected, and why, isn't lost:
+
+- **Rejected: Fund pools real money to buy a real tokenized stock**
+  (e.g. a Robinhood Stock Token). Fails not because the underlying
+  instrument is illegitimate — Robinhood already cleared that under its
+  own broker-dealer license — but because *pooling other people's money
+  and deciding/executing what to buy with it* is itself the definition
+  of operating an unregistered investment company/adviser, independent
+  of who issued the asset. The narrow "investment club" exemption that
+  might otherwise apply caps at 100 members and no public offering —
+  not something a publicly-promoted game can rely on.
+- **Rejected: "guess within N pips/predict the close" for in-game
+  currency.** Gambling law's three-element test (consideration, chance,
+  prize) is satisfied by purely non-cashable in-game currency — see
+  *Kater v. Churchill Downs*, 890 F.3d 918 (9th Cir. 2018) and the
+  Washington State Gambling Commission's own guidance, both holding that
+  virtual currency is a "thing of value" simply because it extends the
+  privilege of continued play, with no real-money purchasability or
+  cash-out required.
+- **Rejected: snapshot a real price, then internally predetermine the
+  outcome path ourselves ("no real chance since we control it").**
+  Legally *worse*, not safer — chance is judged from the player's
+  uncertainty at the moment they wager, not whether the operator already
+  knows the answer. This is the exact structure of "sweepstakes casino"
+  games currently being prosecuted/banned state-by-state; courts treat
+  "the operator predetermined the result and the player couldn't
+  influence it" as evidence of illegal gambling, not a defense against
+  it (*Telesweeps of Butler Valley, Inc. v. Kelley*, "substance over
+  form" doctrine). It also adds an undisclosed-fixed-outcome fraud
+  angle on top of the gambling exposure.
+
+**What actually clears all three frameworks (Howey, the gambling
+three-element test, and the investment-company/adviser question):**
+a Trader who holds a real, qualifying asset (e.g. a Robinhood Stock
+Token) in **their own, self-custodied wallet** — bought independently
+through Robinhood's own compliant channel, never through us — gets a
+small, **fixed, non-wealth-scaled** tactical bonus to some in-game
+system (exact target TBD — a stat multiplier, a Reallocation Credit,
+something in §2.9's territory). We only ever *read* a public on-chain
+fact and react to it; we never pool, custody, execute a trade, or
+promise the bonus is worth anything outside the game:
+
+- **No chance** — holding-or-not is a deterministic check, not a bet on
+  an uncertain future outcome. The gambling three-element test doesn't
+  engage at all, because "chance" is absent, not merely weak.
+- **No investment of money into us** — the purchase already happened,
+  on Robinhood's platform, under Robinhood's compliance, before we ever
+  touch it. We're not the vehicle, the pool, or the counterparty.
+- **No common enterprise / no efforts of others** — the bonus derives
+  from a fact about the player's own independently-held property, not a
+  managed pool or a scripted outcome. Same shape as §6's already-safe
+  quest/attestation pattern (reward a verified real *fact*, just a
+  holding instead of an action), not a new risk category.
+- **Fixed, not wealth-scaled, on purpose.** Scaling the bonus with
+  dollar amount held turns this into pay-to-win — richer players simply
+  win more — which cuts against the whole point of a Trader-vs-Trader
+  game and alienates anyone without spare brokerage capital. A binary
+  "verified holder of at least one qualifying asset" check, same shape
+  as gating a feature behind owning *an* NFT rather than *N* of them,
+  keeps this a marker of real participation rather than a wealth flex.
+- **Marketing-language discipline**: describe this mechanically
+  ("verified holders of qualifying assets unlock X"), never as
+  investment framing ("buy this stock, it's a good investment, and
+  get a bonus") — the latter risks reading as promoting a securities
+  purchase.
+
+Still genuinely provisional — same standing caution as the rest of this
+section: **not something to build without running the specific
+verification mechanism (which assets qualify, how holdings are read,
+how the bonus is scoped) past a lawyer first.** Meaningfully safer than
+everything rejected above, not yet cleared for building.
+
+### Refined version: random 15-player groups, quorum-selected asset, count-based bonus
+
+The actual worked design, arrived at after an earlier draft of this
+section wrongly pattern-matched an "investment club" framing onto it
+(corrected here — nothing below involves pooling money or a joint
+purchase, so that doctrine never actually applied). Spelled out
+concretely, step by step, plus the specific legal arguments for each
+framework touched elsewhere in this document:
+
+**The mechanic:**
+1. At the start of each season, every player is **randomly** sorted
+   into a group of 15 (a Fund) — nobody chooses their group, nobody
+   opts in together.
+2. From a list of 6 pre-vetted options we control (5 named real
+   tokenized-stock instruments + 1 NFT collection), a **quorum of at
+   least 4 of the 15** members signs off on which option(s) their group
+   will track that season.
+3. Once 4 sign off, that selection **locks** for the whole season.
+4. From then on, the game reads **each member's own individual
+   holdings** of the selected token(s) — not pooled, checked per-person.
+5. A **minimum threshold** applies (e.g. 0.25 units) — below that, no
+   bonus at all.
+6. Above the minimum, the bonus scales **per unit held** — e.g. +1
+   Capital per tick per unit.
+7. A **cap** limits how many units count (e.g. max 100 units).
+8. The bonus tracks **quantity only, never price** — the token being
+   worth $10 or $1,000 doesn't change the bonus, only unit count does.
+9. If a member sells, their **individual** bonus drops immediately — a
+   live check, not a one-time snapshot.
+
+**Arguments against Howey applying** (needs all four of: investment of
+money, common enterprise, expectation of profit, efforts of others —
+this design plausibly fails at least three):
+- **No investment of money into us.** Whoever holds the qualifying
+  token bought it independently, on Robinhood's own platform, with
+  their own money, before and separate from anything our game does. We
+  never take a payment, never sell the token, never touch the
+  transaction.
+- **No common enterprise / pooling.** Nothing is pooled. The 4-of-15
+  vote doesn't combine anyone's money — it selects which of 6 pre-set
+  rules applies, categorically different from a joint purchase
+  decision. Each member's bonus comes from *their own* holdings alone,
+  so there's no shared pot for anyone's fortune to rise or fall with
+  (no horizontal commonality), and no promoter managing a shared
+  position either (no vertical commonality).
+- **No profit in the securities-law sense.** The reward is in-game-only
+  Capital — no cash value, no redemption, never promised to be worth
+  anything real. Howey's "profit" prong means a pecuniary return; a
+  non-convertible in-game stat doesn't supply one.
+- **Efforts of others is arguably absent too** — the bonus is a
+  mechanical, deterministic read of the player's *own* independent
+  choice to hold or not hold something, not a return generated by our
+  management or trading on their behalf.
+
+**Arguments against the gambling three-element test** (consideration,
+chance, prize):
+- **No consideration.** Nothing is staked or wagered to unlock the
+  bonus — it's a passive perk keyed to a fact that already exists, not
+  an entry fee or a bet placed within the game.
+- **No chance — the decisive one.** Chance means betting on an
+  *unknown future outcome*. There's no outcome being predicted here:
+  the bonus reads a *present, already-true* fact (do you currently hold
+  ≥0.25 units), same as checking any other balance. Buying or selling
+  the real asset is the player's own independent financial decision,
+  made for their own reasons, entirely outside the game — not a wager
+  placed against the game.
+- **Prize never needs separate analysis** because chance fails first —
+  the three-element test requires all three, and there's nothing
+  chance-based to pair a "prize" with. This is the clean opposite of
+  the earlier-rejected "predetermined outcome" version, where an
+  outcome *did* exist and was merely hidden from players (still chance,
+  from their perspective). Here there is no outcome to hide — only a
+  live fact anyone could verify themselves at any moment.
+
+**No derivative/CFTC exposure either** — the mechanism never reads or
+reacts to price, only to quantity held, which is the detail that keeps
+it out of §2.5's original "value that moves with live real-world data"
+flag.
+
+**Still not a green light to build without review** — same standing
+discipline as the rest of this section — but this is the cleanest
+version of "real" reached in the whole design conversation: no pooling,
+no prediction, no price-linkage, no promise of value outside the game.
+The min/cap curve (0.25 to 100 units) is a balance decision, not a
+legal one. The marketing-language discipline from Tactical Edge above
+still applies — describe qualification mechanically, never as
+investment advice.
+
 ### 2.6 Passive accrual — lazy, not a global tick
 
 Utopia's original architecture re-simulates every province every real-world
@@ -902,6 +1066,8 @@ game-ui phase settles, not something to retrofit mid-build.
 - [ ] Randomness source available on Robinhood Chain (VRF vs. commit-reveal)
 - [ ] Whether price-tied starting currency mix needs its own gut-check/legal pass
 - [ ] §2.5 (real-world data overlay): explicitly out of scope for v1 pending legal review
+- [ ] Tactical Edge (§2.5): which real assets qualify, how holdings are verified, and exact bonus sizing/target system — mechanism concept is meaningfully safer than everything rejected alongside it, but explicitly not cleared for building without legal review
+- [ ] Tactical Edge's random-15/quorum-of-4/count-based-bonus refinement (§2.5): the cleanest "real" mechanic reached this session (no pooling, no price-linkage) — still needs the pre-vetted asset list itself defined, the min/cap curve balanced, and a lawyer's sign-off before building, same as the base Tactical Edge mechanic above it
 - [ ] Renderer gas cost at realistic on-chain state sizes — measure once built, don't estimate
 - [ ] `github-wizard1146` SSH alias confirmed working before first push
 - [ ] Networth formula and matchmaking band width, Reputation gain/loss curve — mechanism is locked (§2.12), the numbers aren't

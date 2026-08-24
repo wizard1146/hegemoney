@@ -94,3 +94,73 @@ internally (gameState.tsx) -- only the display was removed, not the state.
   docs don't mention automatic basePath rewriting for hand-authored
   manifest objects (unlike `next/link`/`next/image`), so this isn't
   optional.
+
+## New: Fundraising screen ("Soldiers" harvest mechanic)
+Added a new nav tab, `PAGE_FUNDRAISING = "Fundraising"`, grouped under
+Execution Desk alongside Desk Allocation/Staffing/R&D -- thematically it's
+about deploying Execution-desk headcount, not a Front-Office reporting page.
+Files: `src/components/screens/FundraisingScreen.tsx` (new), plus additions
+to `terminology.ts`, `types.ts`, `gameState.tsx`, `mockData.ts`,
+`AppShell.tsx`, `app/page.tsx`, and `BlotterScreen.tsx` (new `Fundraising`
+Blotter category).
+
+- **"Soldiers" is explicitly provisional** -- marked as such in
+  terminology.ts per the spec's own scare quotes; expect this to get
+  renamed. It's a derived resource, not stored state: available Soldiers =
+  `staffing.executionTraders` minus whatever's committed across
+  `player.activeHarvests`, same available/committed shape as
+  `mdAvailable`/`mdReserved` for Managing Directors -- chosen over a
+  separate stored counter specifically to avoid a state-sync bug class.
+- **Reuses the existing `organicHeadroom` (TAM − scale) directly** -- this
+  screen is a new, richer front-end onto the *same* AUM growth ceiling the
+  Dashboard's "Grow Organically" button already grows against, not a second
+  parallel headroom concept. `growOrganically()`/the Dashboard button were
+  left completely untouched.
+  **Known overlap to reconcile later**: there are now two UI paths that
+  both grow `scale` against the same `tam` ceiling (Dashboard's instant
+  Organic Growth, and Fundraising's slower/riskier Harvest Operations).
+  Left as-is per instruction -- not unified in this pass. Worth revisiting
+  once the two mechanics' relationship is actually decided (fold one into
+  the other? keep both with different risk/reward framing? rename one to
+  disambiguate?).
+- **Harvest Operations** follow the exact same tick-down-and-resolve shape
+  as `pendingBuildOut`: `player.activeHarvests: HarvestOperation[]`, ticked
+  in the same `useEffect` interval, `hoursRemaining` counts down by
+  `TICK_HOURS_PER_TICK`, resolves at 0. On resolve: ~22% failure chance
+  (`HARVEST_FAILURE_RATE`) rolled via `Math.random()`. Failure: Capital
+  already spent is **not** refunded, Soldiers return to the pool (just
+  drop off `activeHarvests`), no AUM gained. Success: AUM gained (capped by
+  remaining `organicHeadroom` at resolution time, same clamp pattern as
+  `growOrganically`), Soldiers return.
+  Resolution outcomes are **not** pushed to the Blotter (unlike every other
+  Blotter-logged event) because resolution happens silently inside the tick
+  loop's functional `setPlayer` updater, not via a direct user-triggered
+  callback -- calling `setBlotter` from inside that updater risked
+  double-logging under React Strict Mode's dev-only double-invoke behavior.
+  Instead, resolved outcomes land in a small rolling
+  `player.recentHarvestResults` (capped at 6, newest first), built purely
+  inside the same state update, and rendered as a "Recent Harvest Operation
+  results" table on the screen. The *launch* of an operation (spending
+  Capital + committing Soldiers) **is** a direct callback
+  (`sendHarvestOperation`), so that one logs to the Blotter normally under
+  a new `"Fundraising"` category.
+- **Concurrent-operations cap tied to Execution desk allocation**:
+  `maxConcurrentHarvests(executionPct) = floor(executionPct / 20)`, i.e.
+  roughly one slot per ~20% allocated to Execution (at the default 30%
+  starting allocation, that's 1 slot). This single function backs both of
+  the spec's two requirements at once: the "max assets pursuable now" cap,
+  and the "restricted when AUM not deployed properly" mechanic -- when
+  Execution allocation drops under 20%, the formula naturally floors to 0
+  slots, and the screen shows a dedicated red banner
+  (`#fundraising-restricted-banner`) explaining the causal link ("AUM not
+  properly deployed to Execution -- allocate at least 20%...") rather than
+  just quietly disabling the button. This is meant to give the "deploy AUM
+  properly across desks" idea real, visible teeth.
+- **Prototype constants, all provisional/balance-TBD** (see `gameState.tsx`,
+  same "pick a reasonable number now" spirit as `RESEARCH_INVEST_COST`):
+  `HARVEST_SOLDIER_COST = 2` Soldiers/attempt, `HARVEST_CAPITAL_COST =
+  3,200` Capital/attempt, `HARVEST_HOURS = 6` hours to resolve,
+  `HARVEST_FAILURE_RATE = 0.22` (~22%), `HARVEST_AUM_GAIN = 2,400` AUM on
+  success (clamped by headroom), `HARVEST_SLOTS_PER_EXECUTION_PCT = 20`.
+  None of these are tuned against the rest of the economy -- just clickable
+  placeholders.

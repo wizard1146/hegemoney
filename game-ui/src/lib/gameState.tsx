@@ -3,18 +3,24 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { formatMoney } from "./format";
 import {
+  ACTION_HARVEST_AUM,
   ACTION_RUSH_BUILD_OUT,
   ARCHETYPES,
+  DESK_EXECUTION,
+  GROUP_EXECUTION_DESK,
   GROWTH_INORGANIC,
   GROWTH_ORGANIC,
+  RESOURCE_CAPITAL,
   RESOURCE_EDGE,
   RESOURCE_LAND,
+  RESOURCE_SOLDIERS,
   ROLE_ANALYSTS,
   ROLE_CONSULTANTS,
   ROLE_EXECUTION_TRADERS,
   ROLE_MANAGING_DIRECTORS_SHORT,
   ROLE_RISK_STAFF,
   ROLE_STRATEGISTS,
+  STAT_HARVEST_CAPACITY,
   STAT_TAM_SHORT,
   TRACK_EXECUTION_RESEARCH,
   TRACK_RESEARCH_DESK_INTELLIGENCE,
@@ -33,6 +39,8 @@ import type {
   CommittedMD,
   DeskAllocation,
   DeskKey,
+  HarvestOperation,
+  HarvestResult,
   OpponentTrader,
   PlayerState,
   Staffing,
@@ -72,6 +80,22 @@ export const ALERT_LEVEL_RISE: Record<Verb, number> = {} as Record<Verb, number>
 // Managing Directors
 export const MD_RESERVED_FOR_DEFENSE = 1;
 export const MD_ASSIGNMENT_HOURS: Record<string, number> = {};
+
+// Fundraising / "Soldiers" harvest operations -- new mechanic, not yet in
+// CONCEPT.md (see NOTES.md). All constants below are deliberately simple,
+// picked-not-tuned prototype numbers, same spirit as RESEARCH_INVEST_COST
+// etc. above -- provisional, balance TBD.
+export const HARVEST_SOLDIER_COST = 2; // Soldiers committed per attempt
+export const HARVEST_CAPITAL_COST = 3_200; // Capital committed per attempt
+export const HARVEST_HOURS = 6; // hours until an operation resolves
+export const HARVEST_FAILURE_RATE = 0.22; // ~22% chance of failure on resolve
+export const HARVEST_AUM_GAIN = 2_400; // AUM gained on success, capped by remaining organicHeadroom
+export const HARVEST_SLOTS_PER_EXECUTION_PCT = 20; // one concurrent Harvest Operation slot per ~20% Execution allocation
+
+/** Concurrent Harvest Operation cap, tied to Execution desk allocation -- 0% (or near it) yields 0 slots, the "AUM not properly deployed" restriction. */
+export function maxConcurrentHarvests(executionPct: number) {
+  return Math.max(0, Math.floor(executionPct / HARVEST_SLOTS_PER_EXECUTION_PCT));
+}
 
 // R&D tracks (CONCEPT.md §2.16) -- each desk pairs with one track; a track's
 // progress feeds a small multiplicative bonus into the matching verb's power,
@@ -218,6 +242,12 @@ interface GameStateValue {
   organicHeadroom: number;
   mdAvailable: number;
   mdReserved: number;
+  /** Available Soldiers -- Execution Traders headcount minus however many are currently committed to active Harvest Operations. */
+  soldiersAvailable: number;
+  soldiersCommitted: number;
+  /** Concurrent Harvest Operation cap, tied to Execution desk allocation. */
+  harvestCapacity: number;
+  harvestSlotsAvailable: number;
   setDeskAllocation: (next: DeskAllocation, rush: boolean) => { ok: boolean; message: string };
   rushPendingBuildOut: () => { ok: boolean; message: string };
   hireStaff: (role: keyof Staffing) => { ok: boolean; message: string };
@@ -226,6 +256,7 @@ interface GameStateValue {
   hireConsultant: () => { ok: boolean; message: string };
   releaseConsultant: () => void;
   investResearch: (mode: "even" | "focused", focusTrack?: RDTrackName) => { ok: boolean; message: string };
+  sendHarvestOperation: () => { ok: boolean; message: string };
   performAction: (verb: Verb, target: OpponentTrader) => ActionResult;
   canTarget: (target: OpponentTrader) => boolean;
   setArchetype: (a: ArchetypeName) => void;
@@ -236,6 +267,8 @@ const GameStateContext = createContext<GameStateValue | null>(null);
 let actionIdCounter = 0;
 let mdIdCounter = 0;
 let blotterIdCounter = 0;
+let harvestIdCounter = 0;
+let harvestResultIdCounter = 0;
 
 export function GameStateProvider({ children }: { children: React.ReactNode }) {
   const [player, setPlayer] = useState<PlayerState>(INITIAL_PLAYER);
@@ -256,6 +289,10 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     0,
     player.managingDirectorsTotal - MD_RESERVED_FOR_DEFENSE - player.committedMDs.length
   );
+  const soldiersCommitted = player.activeHarvests.reduce((sum, h) => sum + h.soldiersCommitted, 0);
+  const soldiersAvailable = Math.max(0, player.staffing.executionTraders - soldiersCommitted);
+  const harvestCapacity = maxConcurrentHarvests(player.deskAllocation.execution);
+  const harvestSlotsAvailable = Math.max(0, harvestCapacity - player.activeHarvests.length);
 
   // Tick loop: drives pending Desk Allocation build-outs, Managing Director
   // return timers, and Alert Level decay. Compressed relative to real time
@@ -285,6 +322,46 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
 
         if (p.alertLevel > ALERT_LEVEL_FLOOR) {
           next = { ...next, alertLevel: Math.max(ALERT_LEVEL_FLOOR, p.alertLevel - ALERT_LEVEL_DECAY_PER_TICK) };
+        }
+
+        if (p.activeHarvests.length > 0) {
+          let scale = next.scale;
+          let peakScale = next.peakScale;
+          const stillActive: HarvestOperation[] = [];
+          const newResults: HarvestResult[] = [];
+          for (const h of p.activeHarvests) {
+            const hoursRemaining = h.hoursRemaining - TICK_HOURS_PER_TICK;
+            if (hoursRemaining > 0) {
+              stillActive.push({ ...h, hoursRemaining });
+              continue;
+            }
+            // Resolve: committed Soldiers always return to the pool (they're
+            // simply no longer listed in activeHarvests below); committed
+            // Capital was already spent up front and is never refunded.
+            const success = Math.random() >= HARVEST_FAILURE_RATE;
+            let aumGained = 0;
+            if (success) {
+              const headroom = Math.max(0, p.tam - scale);
+              aumGained = Math.min(HARVEST_AUM_GAIN, headroom);
+              scale += aumGained;
+              peakScale = Math.max(peakScale, scale);
+            }
+            newResults.push({
+              id: `hvr-${++harvestResultIdCounter}`,
+              success,
+              soldiersCommitted: h.soldiersCommitted,
+              capitalCommitted: h.capitalCommitted,
+              aumGained,
+            });
+          }
+          next = {
+            ...next,
+            activeHarvests: stillActive,
+            scale,
+            peakScale,
+            recentHarvestResults:
+              newResults.length > 0 ? [...newResults, ...p.recentHarvestResults].slice(0, 6) : p.recentHarvestResults,
+          };
         }
 
         return next;
@@ -478,6 +555,54 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     [player.capital, touch, logBlotter]
   );
 
+  const sendHarvestOperation = useCallback(() => {
+    if (harvestCapacity <= 0) {
+      return {
+        ok: false,
+        message: `${RESOURCE_LAND} not properly deployed to ${DESK_EXECUTION} -- allocate at least ${HARVEST_SLOTS_PER_EXECUTION_PCT}% of ${GROUP_EXECUTION_DESK} to ${DESK_EXECUTION} to open a ${STAT_HARVEST_CAPACITY} slot.`,
+      };
+    }
+    if (harvestSlotsAvailable <= 0) {
+      return { ok: false, message: `All ${harvestCapacity} ${STAT_HARVEST_CAPACITY} slots are in use -- wait for one to resolve.` };
+    }
+    if (organicHeadroom <= 0) {
+      return { ok: false, message: `${STAT_TAM_SHORT} exhausted -- no ${RESOURCE_LAND} headroom left to harvest.` };
+    }
+    if (soldiersAvailable < HARVEST_SOLDIER_COST) {
+      return {
+        ok: false,
+        message: `${ACTION_HARVEST_AUM} needs ${HARVEST_SOLDIER_COST} ${RESOURCE_SOLDIERS}; only ${soldiersAvailable} available.`,
+      };
+    }
+    if (HARVEST_CAPITAL_COST > player.capital) {
+      return {
+        ok: false,
+        message: `${ACTION_HARVEST_AUM} needs ${formatMoney(HARVEST_CAPITAL_COST)}; you have ${formatMoney(player.capital)}.`,
+      };
+    }
+    const op: HarvestOperation = {
+      id: `hv-${++harvestIdCounter}`,
+      soldiersCommitted: HARVEST_SOLDIER_COST,
+      capitalCommitted: HARVEST_CAPITAL_COST,
+      hoursRemaining: HARVEST_HOURS,
+      hoursTotal: HARVEST_HOURS,
+    };
+    setPlayer((p) => ({
+      ...p,
+      capital: p.capital - HARVEST_CAPITAL_COST,
+      activeHarvests: [...p.activeHarvests, op],
+    }));
+    touch();
+    logBlotter(
+      "Fundraising",
+      `${ACTION_HARVEST_AUM}: ${HARVEST_SOLDIER_COST} ${RESOURCE_SOLDIERS} + ${formatMoney(HARVEST_CAPITAL_COST)} ${RESOURCE_CAPITAL} committed`
+    );
+    return {
+      ok: true,
+      message: `Sent ${HARVEST_SOLDIER_COST} ${RESOURCE_SOLDIERS} to ${ACTION_HARVEST_AUM} for ${formatMoney(HARVEST_CAPITAL_COST)}. Resolves in ${HARVEST_HOURS}h.`,
+    };
+  }, [harvestCapacity, harvestSlotsAvailable, organicHeadroom, soldiersAvailable, player.capital, touch, logBlotter]);
+
   const canTarget = useCallback(
     (target: OpponentTrader) => {
       if (target.protected) return false;
@@ -654,6 +779,10 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     organicHeadroom,
     mdAvailable,
     mdReserved: MD_RESERVED_FOR_DEFENSE,
+    soldiersAvailable,
+    soldiersCommitted,
+    harvestCapacity,
+    harvestSlotsAvailable,
     setDeskAllocation,
     rushPendingBuildOut,
     hireStaff,
@@ -662,6 +791,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     hireConsultant,
     releaseConsultant,
     investResearch,
+    sendHarvestOperation,
     performAction,
     canTarget,
     setArchetype,

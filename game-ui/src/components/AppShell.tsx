@@ -12,6 +12,7 @@ import {
   GROUP_SPECIAL_SITUATIONS,
   PAGE_BLOTTER,
   PAGE_FUND,
+  PAGE_FUNDRAISING,
   PAGE_PIT,
   PAGE_PNL,
   PAGE_RD,
@@ -32,6 +33,7 @@ export type ViewId =
   | "dashboard"
   | "desks"
   | "staffing"
+  | "fundraising"
   | "actions"
   | "fund"
   | "leaderboard"
@@ -69,6 +71,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { id: "desks", label: "Desk Allocation", fkey: "F4" },
       { id: "staffing", label: "Staffing", fkey: "F5" },
       { id: "progression", label: PAGE_RD, fkey: "F6" },
+      { id: "fundraising", label: PAGE_FUNDRAISING, fkey: "F10" },
     ],
   },
   {

@@ -34,6 +34,34 @@ export interface CommittedMD {
   hoursTotal: number;
 }
 
+/**
+ * A Fundraising commitment of Soldiers + Capital toward harvesting AUM --
+ * same tick-down-and-resolve shape as PendingBuildOut. Not part of
+ * CONCEPT.md yet, a build-only mechanic (see NOTES.md). "Soldiers" is
+ * provisional -- see terminology.ts.
+ */
+export interface HarvestOperation {
+  id: string;
+  soldiersCommitted: number;
+  capitalCommitted: number;
+  hoursRemaining: number;
+  hoursTotal: number;
+}
+
+/**
+ * Outcome of one resolved Harvest Operation. Kept as a short rolling log on
+ * PlayerState (not the Blotter) because resolution happens silently on the
+ * tick loop, not via a direct user-initiated action call the way every
+ * other Blotter-logged event is.
+ */
+export interface HarvestResult {
+  id: string;
+  success: boolean;
+  soldiersCommitted: number;
+  capitalCommitted: number;
+  aumGained: number;
+}
+
 export interface PlayerState {
   identity: TraderIdentity;
   archetype: ArchetypeName;
@@ -60,6 +88,10 @@ export interface PlayerState {
   pendingBuildOut: PendingBuildOut | null;
   managingDirectorsTotal: number;
   committedMDs: CommittedMD[];
+  /** In-progress Fundraising operations -- Soldiers + Capital committed, tick-down-and-resolve like pendingBuildOut. */
+  activeHarvests: HarvestOperation[];
+  /** Most recent resolved Harvest Operations (successes and failures), newest first, capped short -- see HarvestResult's own doc comment for why this isn't just Blotter entries. */
+  recentHarvestResults: HarvestResult[];
   /** Progress (0-100) per R&D track -- CONCEPT.md §2.16, replaces the old single research meter. */
   researchTracks: Record<RDTrackName, number>;
   peakNetworth: number;
@@ -151,7 +183,7 @@ export interface ReallocationHistoryEntry {
 export interface BlotterEntry {
   id: string;
   timestamp: string;
-  category: "Reallocation" | "Staffing" | "Consultants" | "Organic Growth" | "R&D" | "Verb Action";
+  category: "Reallocation" | "Staffing" | "Consultants" | "Organic Growth" | "R&D" | "Verb Action" | "Fundraising";
   label: string;
 }
 

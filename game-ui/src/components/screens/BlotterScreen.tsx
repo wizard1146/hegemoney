@@ -13,6 +13,7 @@ const CATEGORY_TONE: Record<BlotterEntry["category"], "locked" | "tbd" | "risk">
   "Organic Growth": "locked",
   "R&D": "tbd",
   "Verb Action": "risk",
+  Fundraising: "locked",
 };
 
 export function BlotterScreen() {

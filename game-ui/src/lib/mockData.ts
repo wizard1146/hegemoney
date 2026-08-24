@@ -107,6 +107,8 @@ export const INITIAL_PLAYER: PlayerState = {
   pendingBuildOut: null,
   managingDirectorsTotal: 4,
   committedMDs: [],
+  activeHarvests: [],
+  recentHarvestResults: [],
   researchTracks: {
     [TRACK_EXECUTION_RESEARCH]: 62,
     [TRACK_TRADING_FLOOR_RESEARCH]: 30,

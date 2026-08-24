@@ -317,3 +317,23 @@ export const PAGE_CAREER_STATS = "Career Stats";
 
 /** Utopia: Province Logs. A reverse-chronological activity feed -- real trading term (a trade blotter). */
 export const PAGE_BLOTTER = "The Blotter";
+
+// --- Fundraising / "Soldiers" mechanic -- a build-only addition, not yet
+// reflected in CONCEPT.md (see NOTES.md for the reconciliation-with-Organic-
+// Growth flag). Everything below is PROVISIONAL, per the project owner's own
+// scare quotes around "soldiers" in the spec -- expect renaming. ----------
+
+/** Nav label + screen title for the new richer AUM-harvesting screen (grouped under Execution Desk). */
+export const PAGE_FUNDRAISING = "Fundraising";
+
+/** New resource pool: Execution Traders headcount minus however many are currently committed to Harvest Operations -- same available/committed shape as Managing Directors. Provisional -- expect renaming (see the owner's own scare quotes above). */
+export const RESOURCE_SOLDIERS = "Soldiers";
+
+/** The verb for one Fundraising commitment -- sends Soldiers + Capital out to grow AUM within the existing organicHeadroom/TAM cap. */
+export const ACTION_HARVEST_AUM = "Harvest AUM";
+
+/** BoxSection title for the in-progress Harvest Operations list -- tick-down-and-resolve, same shape as a pending Desk Allocation build-out. */
+export const SECTION_HARVEST_OPERATIONS = "Harvest Operations";
+
+/** The concurrent-Harvest-Operations cap, tied to Execution desk allocation. */
+export const STAT_HARVEST_CAPACITY = "Harvest Capacity";

@@ -30,12 +30,12 @@ export interface ThemePreset {
 /**
  * Today's hardcoded globals.css values, as a ThemeTokens -- the comparison
  * baseline. Ships as the RH Lime preset's tokens with accent overridden to
- * #c9f222 (a punchy Robinhood-lean yellow-lime), per direct instruction to
+ * #bcdb3b (a punchy Robinhood-lean yellow-lime), per direct instruction to
  * make that the app's actual out-of-the-box look, not just a selectable
  * option. Keep this in sync with globals.css's :root block if it changes.
  */
 export const CURRENT_TOKENS: ThemeTokens = {
-  accent: "#c9f222",
+  accent: "#bcdb3b",
   accentSoft: "#4cc55e",
   secondary: "#c28f1c",
   neutralWarmth: 65,

@@ -10,7 +10,7 @@
 
   Accent is the "RH Lime" preset from the /theme tool (src/lib/theme.ts),
   with accent itself overridden to a punchy Robinhood-lean yellow-green
-  (#c9f222) per direct instruction -- high luminance, so --on-accent is dark
+  (#bcdb3b) per direct instruction -- high luminance, so --on-accent is dark
   text, not white, to keep button labels readable. Re-tune from /theme any
   time; that tool's "RH Lime" preset (before the accent override) plus this
   file's values should stay in sync if the default ever changes again. A
@@ -25,7 +25,7 @@
   --text-dim: #646254;
   --text-faint: #979587;
   --border: #e7e6dc;
-  --brass: #c9f222;
+  --brass: #bcdb3b;
   --brass-soft: #4cc55e;
   --wire: #c28f1c;
   --gain: #1f8a5f;

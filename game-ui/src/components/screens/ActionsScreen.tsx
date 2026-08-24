@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useGameState, type ActionResult, type Verb } from "@/lib/gameState";
 import { composeFullName } from "@/lib/identity";
+import { formatMoney } from "@/lib/format";
 import {
   PAGE_PIT,
-  RESOURCE_ALPHA,
+  RESOURCE_CAPITAL,
+  RESOURCE_EDGE,
+  RESOURCE_EDGE_PLURAL,
   RESOURCE_LAND,
   RESOURCE_REPUTATION,
   ROLE_MANAGING_DIRECTORS,
@@ -20,9 +23,9 @@ import { Badge, BoxSection, Button, Card, Label, Mono, ProgressBar, SectionHeade
 import type { OpponentTrader } from "@/lib/types";
 
 const VERB_META: { verb: Verb; blurb: string; gated: boolean }[] = [
-  { verb: VERB_RAID, blurb: `Takes a bounded share of a target's Capital and ${RESOURCE_LAND}. Gated by the Networth matchmaking band.`, gated: true },
-  { verb: VERB_ESPIONAGE, blurb: "A stealth information/resource run. Not gated by Networth.", gated: false },
-  { verb: VERB_MARKET_MOVE, blurb: "Buffs your position or debuffs a target, fueled by Alpha. Not gated by Networth.", gated: false },
+  { verb: VERB_RAID, blurb: `Takes a bounded share of a target's ${RESOURCE_CAPITAL} and ${RESOURCE_LAND}. Gated by the ${STAT_NETWORTH} matchmaking band.`, gated: true },
+  { verb: VERB_ESPIONAGE, blurb: `A stealth information/resource run. Not gated by ${STAT_NETWORTH}.`, gated: false },
+  { verb: VERB_MARKET_MOVE, blurb: `Buffs your position or debuffs a target, fueled by ${RESOURCE_EDGE}. Not gated by ${STAT_NETWORTH}.`, gated: false },
 ];
 
 function slug(s: string): string {
@@ -50,7 +53,7 @@ export function ActionsScreen() {
     <div id="the-pit">
       <SectionHeader
         title={PAGE_PIT}
-        dek={`Choose a verb, choose a target, commit. The Networth matchmaking band only restricts targeting for the raid verb — ${VERB_ESPIONAGE} and ${VERB_MARKET_MOVE} are open to any target.`}
+        dek={`Choose a verb, choose a target, commit. The ${STAT_NETWORTH} matchmaking band only restricts targeting for the raid verb — ${VERB_ESPIONAGE} and ${VERB_MARKET_MOVE} are open to any target.`}
       />
 
       <BoxSection title={ROLE_MANAGING_DIRECTORS} meta={`${mdAvailable} available / ${player.managingDirectorsTotal} total`}>
@@ -104,7 +107,7 @@ export function ActionsScreen() {
         <div className="mb-4 flex items-center gap-2.5 font-mono text-[13px]">
           <span className="text-text-faint uppercase tracking-[0.06em] text-[11px]">{STAT_EXTRACTION_RANGE}:</span>
           <span className="text-text">
-            {STAT_NETWORTH} {extractionRange.min.toLocaleString()} – {extractionRange.max.toLocaleString()}
+            {STAT_NETWORTH} {formatMoney(extractionRange.min)} – {formatMoney(extractionRange.max)}
           </span>
         </div>
       )}
@@ -132,7 +135,7 @@ export function ActionsScreen() {
                   <td className={`${td} font-medium`}>{composeFullName(t.identity)}</td>
                   <td className={td}>{t.archetype}</td>
                   <td className={`${td} text-text-dim`}>{t.fundName ?? "Unlisted"}</td>
-                  <td className={`${td} font-mono tabular-nums`}>{t.networth.toLocaleString()}</td>
+                  <td className={`${td} font-mono tabular-nums`}>{formatMoney(t.networth)}</td>
                   <td className={`${td} font-mono tabular-nums`}>{t.reputation}</td>
                   <td className={td}>
                     {t.protected ? (
@@ -170,7 +173,7 @@ export function ActionsScreen() {
                   <span className="text-text">{selectedVerb}</span> against{" "}
                   <span className="text-text">{composeFullName(selectedTarget.identity)}</span>
                   {selectedVerb === VERB_MARKET_MOVE && (
-                    <span className="text-text-faint"> · costs up to 180 {RESOURCE_ALPHA} (have {Math.round(player.alpha)})</span>
+                    <span className="text-text-faint"> · costs up to 180 {RESOURCE_EDGE_PLURAL} (have {Math.round(player.alpha)})</span>
                   )}
                 </>
               ) : (
@@ -199,7 +202,7 @@ export function ActionsScreen() {
             <p className="text-sm text-text mt-1.5 mb-2.5">{lastResult.narrative}</p>
             {!lastResult.blocked && (
               <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-mono text-text-dim">
-                <span>Capital <Mono className={lastResult.capitalDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.capitalDelta >= 0 ? "+" : ""}{lastResult.capitalDelta.toLocaleString()}</Mono></span>
+                <span>{RESOURCE_CAPITAL} <Mono className={lastResult.capitalDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.capitalDelta >= 0 ? "+" : "-"}{formatMoney(Math.abs(lastResult.capitalDelta))}</Mono></span>
                 <span>{RESOURCE_LAND} <Mono className={lastResult.scaleDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.scaleDelta >= 0 ? "+" : ""}{lastResult.scaleDelta.toLocaleString()}</Mono></span>
                 <span>{RESOURCE_REPUTATION} <Mono className={lastResult.reputationDelta >= 0 ? "text-gain" : "text-loss"}>{lastResult.reputationDelta >= 0 ? "+" : ""}{lastResult.reputationDelta}</Mono></span>
               </div>

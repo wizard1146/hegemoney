@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { RD_TRACK_BLURB, RESEARCH_EVEN_GAIN, RESEARCH_FOCUSED_GAIN, RESEARCH_INVEST_COST, useGameState } from "@/lib/gameState";
 import { ACHIEVEMENTS, QUARTER_HISTORY } from "@/lib/mockData";
-import { PAGE_RD, RD_TRACKS, type RDTrackName } from "@/lib/terminology";
+import { PAGE_RD, RD_TRACKS, RESOURCE_CAPITAL, type RDTrackName } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { Badge, BoxSection, Button, Label, Mono, ProgressBar, SectionHeader } from "../ui";
 
 type Mode = "even" | "focused";
@@ -83,7 +84,7 @@ export function ProgressionScreen() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button id="invest-research-button" onClick={invest}>
-              Invest — {RESEARCH_INVEST_COST.toLocaleString()} Capital
+              Invest — {formatMoney(RESEARCH_INVEST_COST)} {RESOURCE_CAPITAL}
             </Button>
             {message && <span className={`text-xs ${message.ok ? "text-gain" : "text-loss"}`}>{message.text}</span>}
           </div>
@@ -131,7 +132,7 @@ export function ProgressionScreen() {
               <div className="text-text-dim text-xs mt-0.5">{q.headline}</div>
             </div>
             <div className="sm:text-right shrink-0">
-              <Mono className="text-text">{q.finalNetworth.toLocaleString()}</Mono>
+              <Mono className="text-text">{formatMoney(q.finalNetworth)}</Mono>
               <span className="text-text-faint text-xs font-mono sm:block sm:mt-0"> rank #{q.rank}</span>
             </div>
           </div>

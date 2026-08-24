@@ -17,6 +17,7 @@ import {
   STAT_TAM_SHORT,
   VERB_RAID,
 } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { BoxSection, Button, Mono, ProgressBar, SectionHeader } from "../ui";
 import { Avatar } from "../Avatar";
 import { DESK_KEY_TO_NAME, type DeskKey } from "@/lib/types";
@@ -49,8 +50,8 @@ export function DashboardScreen() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           <div>
             <div className="text-xs text-text-faint mb-1">{STAT_NETWORTH}</div>
-            <Mono className="text-xl md:text-2xl text-gain">{networth.toLocaleString()}</Mono>
-            <div className="text-xs text-text-faint mt-1">peak: {player.peakNetworth.toLocaleString()}</div>
+            <Mono className="text-xl md:text-2xl text-gain">{formatMoney(networth)}</Mono>
+            <div className="text-xs text-text-faint mt-1">peak: {formatMoney(player.peakNetworth)}</div>
           </div>
           <div>
             <div className="text-xs text-text-faint mb-1">{RESOURCE_REPUTATION}</div>

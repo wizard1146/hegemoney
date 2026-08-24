@@ -34,6 +34,7 @@ export function Avatar({
   const spec = useMemo(() => avatarSpecFor(seed), [seed]);
   const gradId = useId();
   const radiusClass = shape === "circle" ? "rounded-full" : "rounded-lg";
+  const largestShapeIndex = spec.shapes.reduce((best, s, i) => (s.r > spec.shapes[best].r ? i : best), 0);
 
   return (
     <div
@@ -47,14 +48,15 @@ export function Avatar({
       <svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id={gradId} gradientTransform={`rotate(${spec.angle} 0.5 0.5)`}>
-            <stop offset="0%" stopColor={`hsl(${spec.hueA} 55% 46%)`} />
-            <stop offset="100%" stopColor={`hsl(${spec.hueB} 48% 28%)`} />
+            <stop offset="0%" stopColor={spec.brandColor ?? `hsl(${spec.hueA} 55% 46%)`} />
+            <stop offset="100%" stopColor={spec.brandColor ? "#22270f" : `hsl(${spec.hueB} 48% 28%)`} />
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="100" height="100" fill={`url(#${gradId})`} />
-        {spec.shapes.map((s, i) =>
-          s.kind === "circle" ? (
-            <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={`hsl(${s.hue} 65% 60%)`} opacity={s.opacity} />
+        {spec.shapes.map((s, i) => {
+          const fill = spec.brandColor && i === largestShapeIndex ? spec.brandColor : `hsl(${s.hue} 65% 60%)`;
+          return s.kind === "circle" ? (
+            <circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={fill} opacity={s.opacity} />
           ) : (
             <rect
               key={i}
@@ -62,12 +64,12 @@ export function Avatar({
               y={s.cy - s.r}
               width={s.r * 2}
               height={s.r * 2}
-              fill={`hsl(${s.hue} 65% 60%)`}
+              fill={fill}
               opacity={s.opacity}
               transform={`rotate(${Math.round(s.r * 7) % 360} ${s.cx} ${s.cy})`}
             />
-          )
-        )}
+          );
+        })}
       </svg>
     </div>
   );

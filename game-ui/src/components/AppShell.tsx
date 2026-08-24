@@ -16,23 +16,17 @@ import {
   PAGE_PNL,
   PAGE_RD,
   PAGE_TERMINAL,
-  RESOURCE_ALPHA,
+  RESOURCE_EDGE,
   RESOURCE_CAPITAL,
   RESOURCE_CAPITAL_SHORT,
   RESOURCE_LAND,
   RESOURCE_LAND_SHORT,
   RESOURCE_OVERHEAD,
   RESOURCE_OVERHEAD_SHORT,
-  RESOURCE_REPUTATION,
-  ROLE_MANAGING_DIRECTORS,
   STAT_NETWORTH,
   STAT_NETWORTH_SHORT,
 } from "@/lib/terminology";
-
-/** Compact number formatting for #top-stat-bar at phone width -- 12,400 -> "12.4K". */
-function formatCompact(n: number): string {
-  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
-}
+import { formatCompact, formatMoney, formatMoneyCompact } from "@/lib/format";
 
 export type ViewId =
   | "dashboard"
@@ -86,18 +80,18 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 function TopStatBar() {
   const { player, networth } = useGameState();
   const cells: { label: string; shortLabel: string; value: string; compact: string }[] = [
-    { label: RESOURCE_CAPITAL, shortLabel: RESOURCE_CAPITAL_SHORT, value: Math.round(player.capital).toLocaleString(), compact: formatCompact(player.capital) },
-    { label: RESOURCE_OVERHEAD, shortLabel: RESOURCE_OVERHEAD_SHORT, value: Math.round(player.overhead).toLocaleString(), compact: formatCompact(player.overhead) },
-    { label: RESOURCE_ALPHA, shortLabel: RESOURCE_ALPHA, value: Math.round(player.alpha).toLocaleString(), compact: formatCompact(player.alpha) },
+    { label: RESOURCE_CAPITAL, shortLabel: RESOURCE_CAPITAL_SHORT, value: formatMoney(player.capital), compact: formatMoneyCompact(player.capital) },
+    { label: RESOURCE_OVERHEAD, shortLabel: RESOURCE_OVERHEAD_SHORT, value: formatMoney(player.overhead), compact: formatMoneyCompact(player.overhead) },
+    { label: RESOURCE_EDGE, shortLabel: RESOURCE_EDGE, value: Math.round(player.alpha).toLocaleString(), compact: formatCompact(player.alpha) },
     { label: RESOURCE_LAND, shortLabel: RESOURCE_LAND_SHORT, value: Math.round(player.scale).toLocaleString(), compact: formatCompact(player.scale) },
-    { label: STAT_NETWORTH, shortLabel: STAT_NETWORTH_SHORT, value: networth.toLocaleString(), compact: formatCompact(networth) },
+    { label: STAT_NETWORTH, shortLabel: STAT_NETWORTH_SHORT, value: formatMoney(networth), compact: formatMoneyCompact(networth) },
   ];
   return (
     <div
       id="top-stat-bar"
       role="status"
       aria-label="Trader resource summary"
-      className="flex items-stretch border border-border rounded-md bg-ink-raised"
+      className="flex items-stretch border border-border rounded-md bg-ink-raised overflow-x-auto"
     >
       {cells.map((c, i) => (
         <div
@@ -191,10 +185,7 @@ export function AppShell({
                   trader) so it's a consistent in-app mark. Also backs the
                   favicon/apple-icon/manifest icons/OG image -- see NOTES.md. */}
               <Avatar id="app-logo" seed={APP_LOGO_SEED} size={30} shape="rounded" />
-              <div className="flex flex-col gap-1">
-                <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
-                <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
-              </div>
+              <h1 className="font-mono text-[13px] tracking-[0.14em] text-brass uppercase">Hegemoney</h1>
             </div>
             <div className="font-mono text-[11px] text-text-faint tracking-[0.02em]">
               {composeFullName(player.identity)} · {player.archetype}
@@ -225,7 +216,7 @@ export function AppShell({
                     aria-current={active === item.id ? "page" : undefined}
                     className={`flex items-baseline gap-2.5 px-3 py-3 md:py-2.5 rounded text-[14px] md:text-[13.5px] text-left cursor-pointer transition-colors ${
                       active === item.id
-                        ? "bg-ink-raised text-text shadow-[inset_2px_0_0_var(--brass)]"
+                        ? "bg-ink-raised text-text shadow-[inset_-2px_0_0_var(--brass)]"
                         : "text-text-dim hover:bg-ink-raised hover:text-text"
                     }`}
                   >
@@ -256,15 +247,6 @@ export function AppShell({
             Settings
           </Link>
         </div>
-
-        <div className="px-6 font-mono text-[10.5px] text-text-faint leading-relaxed">
-          <div>
-            {RESOURCE_REPUTATION}: <span className="text-text">{player.reputation}</span>
-          </div>
-          <div>
-            {ROLE_MANAGING_DIRECTORS}: <span className="text-text">{player.managingDirectorsTotal}</span>
-          </div>
-        </div>
       </aside>
 
       <main id="main-content" className="flex-1 min-w-0 pb-24">
@@ -289,7 +271,7 @@ export function AppShell({
               <span className="font-mono text-[13px] text-text truncate max-w-[90px] md:max-w-[160px]">
                 {player.identity.coreName}
               </span>
-              <span className="font-mono text-[11px] text-text-faint shrink-0">{formatCompact(networth)}</span>
+              <span className="font-mono text-[11px] text-text-faint shrink-0">{formatMoneyCompact(networth)}</span>
             </div>
             {/* Persistent identity avatar, GitHub-style -- stays visible even with the
                 mobile nav drawer closed, same placeholder-render logic as The Terminal's portrait.
@@ -300,12 +282,7 @@ export function AppShell({
           <TopStatBar />
         </div>
 
-        <div className="px-4 md:px-14 max-w-[1180px]">
-          <div className="mt-2.5 mb-8">
-            <span className="font-mono text-[10.5px] text-text-faint">
-              {composeFullName(player.identity)} <span className="text-brass mx-1">·</span> {player.archetype}
-            </span>
-          </div>
+        <div id="screen-content" className="px-4 md:px-14 pt-6 max-w-[1180px]">
           {children}
         </div>
       </main>

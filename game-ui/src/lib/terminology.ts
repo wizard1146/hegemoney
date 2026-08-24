@@ -13,8 +13,13 @@
  *                         during the design conversation; that direction
  *                         was never finalized. "Rig the Tape" is the
  *                         actual locked name.)
- *   - RESOURCE_LAND       LOCKED — final.
+ *   - RESOURCE_LAND       PROVISIONAL — was "Operating Base"; reverted to
+ *                         "AUM" for now.
  *   - RESOURCE_REPUTATION LOCKED — final. (Renamed from "Honor".)
+ *   - RESOURCE_EDGE       PROVISIONAL — renamed from "Alpha".
+ *   - ARCHETYPE_MEAN_REVERSION PROVISIONAL — renamed from "Quant".
+ *   - PAGE_TERMINAL       PROVISIONAL — renamed from "The Terminal" to
+ *                         "Hot Desk".
  */
 
 // --- PvP verbs (CONCEPT.md §2.7) ---------------------------------------
@@ -33,15 +38,25 @@ export const VERB_MARKET_MOVE = "Rig the Tape";
 /**
  * Utopia's "land" — the stored-capacity stat that caps how much Desk
  * Allocation a Trader can build, distinct from spendable Capital.
- * LOCKED — final.
+ * Was "Operating Base"; reverted to "AUM" for now.
  */
-export const RESOURCE_LAND = "Operating Base";
+export const RESOURCE_LAND = "AUM";
 
 // --- Stable resource names (fixed, but centralized for consistency) -----
 
 export const RESOURCE_CAPITAL = "Capital";
 export const RESOURCE_OVERHEAD = "Overhead";
-export const RESOURCE_ALPHA = "Alpha";
+
+/** Utopia's "mana" -- fuels Rig the Tape. Renamed from "Alpha". */
+export const RESOURCE_EDGE = "Edge";
+
+/** Plural form, for counts/costs ("costs up to 180 Edges"). */
+export const RESOURCE_EDGE_PLURAL = "Edges";
+
+/** Edge, pluralized to Edges whenever the accompanying count isn't exactly 1. */
+export function edgeLabel(count: number): string {
+  return count === 1 ? RESOURCE_EDGE : RESOURCE_EDGE_PLURAL;
+}
 
 // Abbreviations for #top-stat-bar at phone width -- kept alongside the full
 // names above (not derived automatically) so a future rename only needs to
@@ -49,7 +64,8 @@ export const RESOURCE_ALPHA = "Alpha";
 // ROLE_MANAGING_DIRECTORS/_SHORT below.
 export const RESOURCE_CAPITAL_SHORT = "Cap";
 export const RESOURCE_OVERHEAD_SHORT = "OH";
-export const RESOURCE_LAND_SHORT = "Base";
+// RESOURCE_LAND is already short as "AUM" -- no separate abbreviation needed.
+export const RESOURCE_LAND_SHORT = "AUM";
 
 // --- Stable structural names ---------------------------------------------
 
@@ -69,14 +85,14 @@ export const STAT_NETWORTH_SHORT = "NW";
 
 // --- Archetypes (CONCEPT.md §2.9, stable, fixed names) -------------------
 
-export const ARCHETYPE_QUANT = "Quant";
+export const ARCHETYPE_MEAN_REVERSION = "Mean Reversion";
 export const ARCHETYPE_MOMENTUM = "Momentum";
 export const ARCHETYPE_ARBITRAGE = "Arbitrage";
 export const ARCHETYPE_VALUE = "Value";
 export const ARCHETYPE_MACRO = "Macro";
 
 export const ARCHETYPES = [
-  ARCHETYPE_QUANT,
+  ARCHETYPE_MEAN_REVERSION,
   ARCHETYPE_MOMENTUM,
   ARCHETYPE_ARBITRAGE,
   ARCHETYPE_VALUE,
@@ -84,6 +100,28 @@ export const ARCHETYPES = [
 ] as const;
 
 export type ArchetypeName = (typeof ARCHETYPES)[number];
+
+// --- Firm Pedigree (CONCEPT.md §2.9, stable, fixed names) -----------------
+// The Race equivalent -- a separate, permanent origin from Strategy
+// Archetype (Personality equivalent), touching different systems (TAM
+// ceiling, Reputation, Managing Directors, Consultants, Reallocation
+// Credits, R&D affinity) so the two axes stack independently.
+
+export const PEDIGREE_WALL_STREET = "Wall Street Pedigree";
+export const PEDIGREE_SILICON_VALLEY = "Silicon Valley Quant";
+export const PEDIGREE_OLD_MONEY = "Old Money";
+export const PEDIGREE_SELF_MADE = "Self-Made";
+export const PEDIGREE_INSTITUTIONAL_DEFECTOR = "Institutional Defector";
+
+export const FIRM_PEDIGREES = [
+  PEDIGREE_WALL_STREET,
+  PEDIGREE_SILICON_VALLEY,
+  PEDIGREE_OLD_MONEY,
+  PEDIGREE_SELF_MADE,
+  PEDIGREE_INSTITUTIONAL_DEFECTOR,
+] as const;
+
+export type FirmPedigreeName = (typeof FIRM_PEDIGREES)[number];
 
 // --- Founding collections (CONCEPT.md §4, stable) -------------------------
 
@@ -106,7 +144,7 @@ export type FoundingCollection = (typeof FOUNDING_COLLECTIONS)[number];
 /** Archetype affinity per founding collection (CONCEPT.md §2.9 table). */
 export const COLLECTION_AFFINITY: Record<FoundingCollection, ArchetypeName> = {
   [COLLECTION_FRWC]: ARCHETYPE_MACRO,
-  [COLLECTION_CHAIN_MANCERS]: ARCHETYPE_QUANT,
+  [COLLECTION_CHAIN_MANCERS]: ARCHETYPE_MEAN_REVERSION,
   [COLLECTION_GREMLIN_CARTEL]: ARCHETYPE_ARBITRAGE,
   [COLLECTION_PITBOYS]: ARCHETYPE_MOMENTUM,
   [COLLECTION_CANNACATS]: ARCHETYPE_VALUE,
@@ -202,8 +240,8 @@ export const FUND_TRACK_RECORD = "Track Record";
 // Intel-Site/Terminal Feed) -- kept here as named placeholders so a future
 // screen can pick up the already-decided name instead of inventing one. ----
 
-/** Utopia: Throne (home). The Dashboard screen. */
-export const PAGE_TERMINAL = "The Terminal";
+/** Utopia: Throne (home). The Dashboard screen. Renamed from "The Terminal". */
+export const PAGE_TERMINAL = "Hot Desk";
 
 /** Utopia: Kingdom. The Fund screen -- page title stays the Fund's own name; this is the nav label. */
 export const PAGE_FUND = "The Fund";

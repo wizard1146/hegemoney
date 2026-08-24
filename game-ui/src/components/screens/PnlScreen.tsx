@@ -16,6 +16,7 @@ import {
   VERB_MARKET_MOVE,
   VERB_RAID,
 } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { BoxSection, Mono, ProgressBar, SectionHeader, Table, td, th } from "../ui";
 import type { Staffing } from "@/lib/types";
 
@@ -109,19 +110,19 @@ export function PnlScreen() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 mb-5">
           <div>
             <div className="text-xs text-text-faint mb-1">Income</div>
-            <Mono className="text-2xl text-gain">+{income.toLocaleString()}</Mono>
+            <Mono className="text-2xl text-gain">+{formatMoney(income)}</Mono>
             <div className="text-xs text-text-faint mt-1">passive {RESOURCE_CAPITAL} accrual / day, archetype-adjusted</div>
           </div>
           <div>
             <div className="text-xs text-text-faint mb-1">{RESOURCE_OVERHEAD} burn</div>
-            <Mono className="text-2xl text-loss">-{Math.round(player.overhead).toLocaleString()}</Mono>
+            <Mono className="text-2xl text-loss">-{formatMoney(player.overhead)}</Mono>
             <div className="text-xs text-text-faint mt-1">upkeep, offset by Compliance desk allocation</div>
           </div>
         </div>
         <div className="border-t border-border pt-4 grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           <div>
             <div className="text-xs text-text-faint mb-1">{STAT_NETWORTH}</div>
-            <Mono className="text-lg text-text">{networth.toLocaleString()}</Mono>
+            <Mono className="text-lg text-text">{formatMoney(networth)}</Mono>
           </div>
           <div>
             <div className="text-xs text-text-faint mb-1">{RESOURCE_LAND}</div>
@@ -154,8 +155,8 @@ export function PnlScreen() {
                 <td className={`${td} font-medium`}>{row.resource}</td>
                 {[row.yesterday, row.thisMonth, row.lastMonth].map((v, i) => (
                   <td key={i} className={`${td} font-mono tabular-nums ${v >= 0 ? "text-gain" : "text-loss"}`}>
-                    {v >= 0 ? "+" : ""}
-                    {v.toLocaleString()}
+                    {v >= 0 ? "+" : "-"}
+                    {row.isMoney ? formatMoney(Math.abs(v)) : Math.abs(v).toLocaleString()}
                   </td>
                 ))}
               </tr>
@@ -168,7 +169,7 @@ export function PnlScreen() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 mb-5">
           <div>
             <div className="text-xs text-text-faint mb-1">Peak {STAT_NETWORTH}</div>
-            <Mono className="text-lg text-gain">{career.peakNetworth.toLocaleString()}</Mono>
+            <Mono className="text-lg text-gain">{formatMoney(career.peakNetworth)}</Mono>
           </div>
           <div>
             <div className="text-xs text-text-faint mb-1">Peak {RESOURCE_LAND}</div>

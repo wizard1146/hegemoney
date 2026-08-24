@@ -5,6 +5,7 @@ import { useGameState } from "@/lib/gameState";
 import { composeFullName } from "@/lib/identity";
 import { FUNDS, LEADERBOARD_EXTRA_TRADERS, OPPONENT_TRADERS } from "@/lib/mockData";
 import { FOUNDING_COLLECTIONS, RESOURCE_REPUTATION, STAT_NETWORTH, type FoundingCollection } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { Label, Mono, SectionHeader, Table, td, th } from "../ui";
 
 type Tab = "traders" | "funds";
@@ -109,7 +110,7 @@ export function LeaderboardScreen() {
                 <td className={`${td} text-text-dim`}>{t.archetype}</td>
                 <td className={`${td} text-text-dim`}>{t.fundName ?? "Unlisted"}</td>
                 <td className={`${td} text-text-faint text-xs`}>{t.originCollection ?? "—"}</td>
-                <td className={`${td} font-mono tabular-nums`}>{Math.round(t.networth).toLocaleString()}</td>
+                <td className={`${td} font-mono tabular-nums`}>{formatMoney(t.networth)}</td>
                 <td className={`${td} font-mono tabular-nums`}>{t.reputation}</td>
               </tr>
             ))}
@@ -137,7 +138,7 @@ export function LeaderboardScreen() {
                 <td className={`${td} text-text-faint text-xs`}>{f.originCollection ?? "Mixed"}</td>
                 <td className={`${td} font-mono tabular-nums`}>{f.memberCount} / {f.memberCap}</td>
                 <td className={`${td} font-mono tabular-nums`}>
-                  <Mono className="text-gain">{f.aggregateNetworth.toLocaleString()}</Mono>
+                  <Mono className="text-gain">{formatMoney(f.aggregateNetworth)}</Mono>
                 </td>
               </tr>
             ))}

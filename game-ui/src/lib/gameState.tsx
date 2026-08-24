@@ -1,11 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { formatMoney } from "./format";
 import {
   ACTION_RUSH_BUILD_OUT,
   ARCHETYPES,
   GROWTH_INORGANIC,
   GROWTH_ORGANIC,
+  RESOURCE_EDGE,
+  RESOURCE_LAND,
   ROLE_ANALYSTS,
   ROLE_CONSULTANTS,
   ROLE_EXECUTION_TRADERS,
@@ -109,7 +112,7 @@ export const ARCHETYPE_LEAN: Record<
   ArchetypeName,
   { espionage: number; raid: number; market: number; overheadMult: number; capitalMult: number }
 > = {
-  Quant: { espionage: 1.15, raid: 1.0, market: 0.85, overheadMult: 0.9, capitalMult: 1.0 },
+  "Mean Reversion": { espionage: 1.15, raid: 1.0, market: 0.85, overheadMult: 0.9, capitalMult: 1.0 },
   Momentum: { espionage: 0.85, raid: 1.15, market: 1.0, overheadMult: 1.1, capitalMult: 1.05 },
   Arbitrage: { espionage: 1.1, raid: 1.0, market: 1.0, overheadMult: 1.0, capitalMult: 1.0 },
   Value: { espionage: 0.85, raid: 0.85, market: 0.85, overheadMult: 0.85, capitalMult: 1.15 },
@@ -327,16 +330,16 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       if (rush) {
         const cost = normalCost * RUSH_MULTIPLIER;
         if (cost > player.capital) {
-          return { ok: false, message: `${ACTION_RUSH_BUILD_OUT} needs ${cost.toLocaleString()} Capital; you have ${Math.round(player.capital).toLocaleString()}.` };
+          return { ok: false, message: `${ACTION_RUSH_BUILD_OUT} needs ${formatMoney(cost)}; you have ${formatMoney(player.capital)}.` };
         }
         setPlayer((p) => ({ ...p, deskAllocation: next, capital: p.capital - cost }));
         touch();
         logBlotter("Reallocation", `Reallocation order (${ACTION_RUSH_BUILD_OUT}): ${label}`);
-        return { ok: true, message: `${ACTION_RUSH_BUILD_OUT} complete: ${label}, for ${cost.toLocaleString()} Capital.` };
+        return { ok: true, message: `${ACTION_RUSH_BUILD_OUT} complete: ${label}, for ${formatMoney(cost)}.` };
       }
 
       if (normalCost > player.capital) {
-        return { ok: false, message: `Reallocation needs ${normalCost.toLocaleString()} Capital; you have ${Math.round(player.capital).toLocaleString()}.` };
+        return { ok: false, message: `Reallocation needs ${formatMoney(normalCost)}; you have ${formatMoney(player.capital)}.` };
       }
       const hours = Math.max(4, Math.round(6 + delta / 8));
       setPlayer((p) => ({
@@ -348,7 +351,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       logBlotter("Reallocation", `Reallocation order queued: ${label}`);
       return {
         ok: true,
-        message: `Queued: ${label}. Completes in ${hours}h, or ${ACTION_RUSH_BUILD_OUT} now for ${normalCost.toLocaleString()} more Capital.`,
+        message: `Queued: ${label}. Completes in ${hours}h, or ${ACTION_RUSH_BUILD_OUT} now for ${formatMoney(normalCost)} more.`,
       };
     },
     [player, touch, logBlotter]
@@ -358,7 +361,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     const pending = player.pendingBuildOut;
     if (!pending) return { ok: false, message: "No build-out in progress." };
     if (pending.rushCost > player.capital) {
-      return { ok: false, message: `${ACTION_RUSH_BUILD_OUT} needs ${pending.rushCost.toLocaleString()} more Capital.` };
+      return { ok: false, message: `${ACTION_RUSH_BUILD_OUT} needs ${formatMoney(pending.rushCost)} more.` };
     }
     setPlayer((p) => ({ ...p, capital: p.capital - pending.rushCost, deskAllocation: pending.target, pendingBuildOut: null }));
     touch();
@@ -381,7 +384,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       }
       const cost = hireCost(role, current);
       if (cost > player.capital) {
-        return { ok: false, message: `Hiring costs ${cost.toLocaleString()} Capital; you only have ${Math.round(player.capital).toLocaleString()}.` };
+        return { ok: false, message: `Hiring costs ${formatMoney(cost)}; you only have ${formatMoney(player.capital)}.` };
       }
       setPlayer((p) => ({
         ...p,
@@ -390,7 +393,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       }));
       touch();
       logBlotter("Staffing", `Hired 1 ${STAFFING_ROLE_LABEL[role]}`);
-      return { ok: true, message: `Hired for ${cost.toLocaleString()} Capital.` };
+      return { ok: true, message: `Hired for ${formatMoney(cost)}.` };
     },
     [player.deskAllocation, player.scale, player.staffing, player.capital, touch, logBlotter]
   );
@@ -423,23 +426,23 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
     const amount = Math.min(ORGANIC_GROWTH_INCREMENT, headroom);
     const cost = Math.round(amount * ORGANIC_GROWTH_CAPITAL_PER_UNIT);
     if (cost > player.capital) {
-      return { ok: false, message: `${GROWTH_ORGANIC} needs ${cost.toLocaleString()} Capital; you have ${Math.round(player.capital).toLocaleString()}.` };
+      return { ok: false, message: `${GROWTH_ORGANIC} needs ${formatMoney(cost)}; you have ${formatMoney(player.capital)}.` };
     }
     setPlayer((p) => ({ ...p, capital: p.capital - cost, scale: p.scale + amount, peakScale: Math.max(p.peakScale, p.scale + amount) }));
     touch();
     logBlotter("Organic Growth", `Organic Growth order: +${amount.toLocaleString()} Operating Base`);
-    return { ok: true, message: `Grew Operating Base by ${amount.toLocaleString()} for ${cost.toLocaleString()} Capital.` };
+    return { ok: true, message: `Grew ${RESOURCE_LAND} by ${amount.toLocaleString()} for ${formatMoney(cost)}.` };
   }, [player.tam, player.scale, player.capital, touch, logBlotter]);
 
   const hireConsultant = useCallback(() => {
     const cost = consultantCost(player.consultants);
     if (cost > player.capital) {
-      return { ok: false, message: `${ROLE_CONSULTANTS} cost ${cost.toLocaleString()} Capital; you have ${Math.round(player.capital).toLocaleString()}.` };
+      return { ok: false, message: `${ROLE_CONSULTANTS} cost ${formatMoney(cost)}; you have ${formatMoney(player.capital)}.` };
     }
     setPlayer((p) => ({ ...p, capital: p.capital - cost, consultants: p.consultants + 1 }));
     touch();
     logBlotter("Consultants", `Engaged 1 ${ROLE_CONSULTANTS.slice(0, -1)}`);
-    return { ok: true, message: `Engaged a Consultant for ${cost.toLocaleString()} Capital.` };
+    return { ok: true, message: `Engaged a Consultant for ${formatMoney(cost)}.` };
   }, [player.consultants, player.capital, touch, logBlotter]);
 
   const releaseConsultant = useCallback(() => {
@@ -451,7 +454,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
   const investResearch = useCallback(
     (mode: "even" | "focused", focusTrack?: RDTrackName) => {
       if (RESEARCH_INVEST_COST > player.capital) {
-        return { ok: false, message: `Investing needs ${RESEARCH_INVEST_COST.toLocaleString()} Capital; you have ${Math.round(player.capital).toLocaleString()}.` };
+        return { ok: false, message: `Investing needs ${formatMoney(RESEARCH_INVEST_COST)}; you have ${formatMoney(player.capital)}.` };
       }
       if (mode === "focused" && !focusTrack) {
         return { ok: false, message: "Choose a track to focus research on." };
@@ -470,7 +473,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       touch();
       const label = mode === "focused" && focusTrack ? focusTrack : "an even split across all four tracks";
       logBlotter("R&D", `R&D investment: ${label}`);
-      return { ok: true, message: `Invested ${RESEARCH_INVEST_COST.toLocaleString()} Capital in ${label}.` };
+      return { ok: true, message: `Invested ${formatMoney(RESEARCH_INVEST_COST)} in ${label}.` };
     },
     [player.capital, touch, logBlotter]
   );
@@ -565,7 +568,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
           narrative = `${VERB_MARKET_MOVE} landed on ${targetFullName} -- their next moves run at a disadvantage this Quarter.`;
           reputationDelta = 0;
         } else {
-          narrative = `${VERB_MARKET_MOVE} fizzled against ${targetFullName} -- Alpha spent, no effect landed.`;
+          narrative = `${VERB_MARKET_MOVE} fizzled against ${targetFullName} -- ${RESOURCE_EDGE} spent, no effect landed.`;
           reputationDelta = 0;
         }
       }

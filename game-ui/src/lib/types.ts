@@ -1,4 +1,4 @@
-import type { ArchetypeName, DeskName, FoundingCollection, RDTrackName } from "./terminology";
+import type { ArchetypeName, DeskName, FirmPedigreeName, FoundingCollection, RDTrackName } from "./terminology";
 import type { TraderIdentity } from "./identity";
 
 export interface DeskAllocation {
@@ -89,7 +89,10 @@ export interface OpponentTrader {
 export interface FundMember {
   identity: TraderIdentity;
   archetype: ArchetypeName;
+  pedigree: FirmPedigreeName;
   networth: number;
+  /** This member's own AUM (Utopia "land" equivalent), distinct from the Fund's pooled AUM. */
+  scale: number;
   role: "Founder" | "Officer" | "Member";
   active: boolean;
 }
@@ -172,6 +175,8 @@ export interface TrendRow {
   yesterday: number;
   thisMonth: number;
   lastMonth: number;
+  /** Whether this row's values are a dollar figure (Capital, Overhead) vs. a plain count. */
+  isMoney?: boolean;
 }
 
 export type DeskKey = keyof DeskAllocation;

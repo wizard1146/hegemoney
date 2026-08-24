@@ -13,6 +13,10 @@ import { avatarSpecFor } from "./avatarSpec";
  */
 export function avatarMarkElement(seed: string, size: number, radius: number = 0) {
   const spec = avatarSpecFor(seed);
+  const largestShapeIndex = spec.shapes.reduce((best, s, i) => (s.r > spec.shapes[best].r ? i : best), 0);
+  const gradient = spec.brandColor
+    ? `linear-gradient(${spec.angle}deg, ${spec.brandColor}, #22270f)`
+    : `linear-gradient(${spec.angle}deg, hsl(${spec.hueA}, 55%, 46%), hsl(${spec.hueB}, 48%, 28%))`;
   return (
     <div
       style={{
@@ -22,7 +26,7 @@ export function avatarMarkElement(seed: string, size: number, radius: number = 0
         position: "relative",
         borderRadius: radius,
         overflow: "hidden",
-        backgroundImage: `linear-gradient(${spec.angle}deg, hsl(${spec.hueA}, 55%, 46%), hsl(${spec.hueB}, 48%, 28%))`,
+        backgroundImage: gradient,
       }}
     >
       {spec.shapes.map((s, i) => (
@@ -36,7 +40,7 @@ export function avatarMarkElement(seed: string, size: number, radius: number = 0
             width: `${s.r * 2}%`,
             height: `${s.r * 2}%`,
             borderRadius: s.kind === "circle" ? 9999 : 0,
-            backgroundColor: `hsl(${s.hue}, 65%, 60%)`,
+            backgroundColor: spec.brandColor && i === largestShapeIndex ? spec.brandColor : `hsl(${s.hue}, 65%, 60%)`,
             opacity: s.opacity,
           }}
         />

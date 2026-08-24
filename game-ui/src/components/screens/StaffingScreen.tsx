@@ -8,6 +8,8 @@ import {
   DESK_RESEARCH,
   DESK_TRADING_FLOOR,
   MECHANIC_CONTINGENCY_STAFFING,
+  RESOURCE_CAPITAL,
+  RESOURCE_EDGE,
   ROLE_ANALYSTS,
   ROLE_CONSULTANTS,
   ROLE_EXECUTION_TRADERS,
@@ -16,13 +18,14 @@ import {
   STAT_ALERT_LEVEL,
   VERB_RAID,
 } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { BoxSection, Button, Mono, ProgressBar, SectionHeader, SubTabs } from "../ui";
 import type { Staffing } from "@/lib/types";
 
 const ROLE_META: { key: keyof Staffing; role: string; desk: string; deskPctKey: "research" | "execution" | "tradingFloor" | "compliance"; blurb: string }[] = [
   { key: "analysts", role: ROLE_ANALYSTS, desk: DESK_RESEARCH, deskPctKey: "research", blurb: "Multiplies Espionage effectiveness and Research-meter generation." },
   { key: "executionTraders", role: ROLE_EXECUTION_TRADERS, desk: DESK_EXECUTION, deskPctKey: "execution", blurb: "Multiplies raid effectiveness and book defense." },
-  { key: "strategists", role: ROLE_STRATEGISTS, desk: DESK_TRADING_FLOOR, deskPctKey: "tradingFloor", blurb: "Multiplies Alpha generation and market-move effectiveness." },
+  { key: "strategists", role: ROLE_STRATEGISTS, desk: DESK_TRADING_FLOOR, deskPctKey: "tradingFloor", blurb: `Multiplies ${RESOURCE_EDGE} generation and market-move effectiveness.` },
   { key: "riskStaff", role: ROLE_RISK_STAFF, desk: DESK_COMPLIANCE, deskPctKey: "compliance", blurb: "Reduces Overhead burn and raid damage taken." },
 ];
 
@@ -42,7 +45,7 @@ export function StaffingScreen() {
     <div id="staffing">
       <SectionHeader
         title="Staffing"
-        dek={`Hire staff into each role, gated by the matching desk's capacity, or bring on ${ROLE_CONSULTANTS} -- a non-desk-gated way to buy temporary Execution capacity directly with Capital.`}
+        dek={`Hire staff into each role, gated by the matching desk's capacity, or bring on ${ROLE_CONSULTANTS} -- a non-desk-gated way to buy temporary Execution capacity directly with ${RESOURCE_CAPITAL}.`}
       />
 
       <SubTabs<Tab>
@@ -92,7 +95,7 @@ export function StaffingScreen() {
                       }}
                       disabled={atCap}
                     >
-                      Hire — {cost.toLocaleString()} Capital
+                      Hire — {formatMoney(cost)} {RESOURCE_CAPITAL}
                     </Button>
                     <Button
                       id={`fire-${meta.key}-button`}
@@ -147,7 +150,7 @@ export function StaffingScreen() {
                   setConsultantMessage({ ok: res.ok, text: res.message });
                 }}
               >
-                Engage — {nextConsultantCost.toLocaleString()} Capital
+                Engage — {formatMoney(nextConsultantCost)} {RESOURCE_CAPITAL}
               </Button>
               <Button
                 id="release-consultant-button"

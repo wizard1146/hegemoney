@@ -35,6 +35,11 @@ export interface AvatarSpec {
   hueB: number;
   angle: number;
   shapes: { cx: number; cy: number; r: number; hue: number; opacity: number; kind: "circle" | "rect" }[];
+  /** Set only for the app's own logo (APP_LOGO_SEED) -- pins the background and
+   * largest shape to the literal Robinhood Chain-esque green instead of a
+   * random hue, so the mark reads as branded rather than as just another
+   * random trader avatar. */
+  brandColor?: string;
 }
 
 /** All coordinates are on a 0-100 grid (percent-of-box), so any renderer can scale to any size. */
@@ -51,7 +56,8 @@ export function avatarSpecFor(seed: string): AvatarSpec {
     opacity: 0.28 + rng() * 0.32,
     kind: rng() > 0.5 ? ("circle" as const) : ("rect" as const),
   }));
-  return { hueA, hueB, angle, shapes };
+  const brandColor = seed === APP_LOGO_SEED ? BRAND_GREEN : undefined;
+  return { hueA, hueB, angle, shapes, brandColor };
 }
 
 /**
@@ -62,3 +68,6 @@ export function avatarSpecFor(seed: string): AvatarSpec {
  * app, not any one person -- see NOTES.md.
  */
 export const APP_LOGO_SEED = "Hegemoney";
+
+/** Robinhood Chain-esque accent, matches the theme's --brass token. */
+export const BRAND_GREEN = "#bcdb3b";

@@ -2,14 +2,19 @@ import {
   ARCHETYPE_ARBITRAGE,
   ARCHETYPE_MACRO,
   ARCHETYPE_MOMENTUM,
-  ARCHETYPE_QUANT,
+  ARCHETYPE_MEAN_REVERSION,
   ARCHETYPE_VALUE,
   COLLECTION_CANNACATS,
   COLLECTION_CHAIN_MANCERS,
   COLLECTION_FRWC,
   COLLECTION_GREMLIN_CARTEL,
   COLLECTION_PITBOYS,
-  RESOURCE_ALPHA,
+  PEDIGREE_INSTITUTIONAL_DEFECTOR,
+  PEDIGREE_OLD_MONEY,
+  PEDIGREE_SELF_MADE,
+  PEDIGREE_SILICON_VALLEY,
+  PEDIGREE_WALL_STREET,
+  RESOURCE_EDGE,
   RESOURCE_CAPITAL,
   RESOURCE_OVERHEAD,
   TRACK_EXECUTION_RESEARCH,
@@ -81,7 +86,7 @@ export const INITIAL_STAFFING: Staffing = {
 
 export const INITIAL_PLAYER: PlayerState = {
   identity: IDENTITY.wren,
-  archetype: ARCHETYPE_QUANT,
+  archetype: ARCHETYPE_MEAN_REVERSION,
   originCollection: COLLECTION_CHAIN_MANCERS,
   fundId: "fund-tessellate",
   quarter: 7,
@@ -129,9 +134,9 @@ export const CAREER_STATS_BASELINE: CareerStatsBaseline = {
 
 /** §2.16 P&L Statement's Recent Trends table -- mock net-change-over-time. */
 export const RECENT_TRENDS: TrendRow[] = [
-  { resource: RESOURCE_CAPITAL, yesterday: 2_140, thisMonth: 18_650, lastMonth: -4_200 },
-  { resource: RESOURCE_OVERHEAD, yesterday: -180, thisMonth: -2_100, lastMonth: -1_800 },
-  { resource: RESOURCE_ALPHA, yesterday: 95, thisMonth: 640, lastMonth: 410 },
+  { resource: RESOURCE_CAPITAL, yesterday: 2_140, thisMonth: 18_650, lastMonth: -4_200, isMoney: true },
+  { resource: RESOURCE_OVERHEAD, yesterday: -180, thisMonth: -2_100, lastMonth: -1_800, isMoney: true },
+  { resource: RESOURCE_EDGE, yesterday: 95, thisMonth: 640, lastMonth: 410 },
 ];
 
 /** §2.17 The Blotter -- mock historical entries; live entries from this session are prepended in gameState.tsx. */
@@ -164,7 +169,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   {
     id: "t-02",
     identity: IDENTITY.ines,
-    archetype: ARCHETYPE_QUANT,
+    archetype: ARCHETYPE_MEAN_REVERSION,
     fundName: "Tessellate Capital",
     originCollection: COLLECTION_CHAIN_MANCERS,
     networth: 171_900,
@@ -234,7 +239,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   {
     id: "t-07",
     identity: IDENTITY.rasheed,
-    archetype: ARCHETYPE_QUANT,
+    archetype: ARCHETYPE_MEAN_REVERSION,
     fundName: "Tessellate Capital",
     originCollection: COLLECTION_CHAIN_MANCERS,
     networth: 96_700,
@@ -310,17 +315,17 @@ export const FUNDS: FundData[] = [
       { quarter: 3, leaderboardRank: 9, aggregateNetworth: 511_900 },
     ],
     members: [
-      { identity: IDENTITY.wren, archetype: ARCHETYPE_QUANT, networth: 152_000, role: "Founder", active: true },
-      { identity: IDENTITY.ines, archetype: ARCHETYPE_QUANT, networth: 171_900, role: "Officer", active: true },
-      { identity: IDENTITY.rasheed, archetype: ARCHETYPE_QUANT, networth: 96_700, role: "Officer", active: true },
-      { identity: IDENTITY.bram, archetype: ARCHETYPE_ARBITRAGE, networth: 88_400, role: "Member", active: true },
-      { identity: IDENTITY.sable, archetype: ARCHETYPE_MACRO, networth: 74_100, role: "Member", active: false },
-      { identity: IDENTITY.delphine, archetype: ARCHETYPE_VALUE, networth: 69_800, role: "Member", active: true },
-      { identity: IDENTITY.tobias, archetype: ARCHETYPE_QUANT, networth: 61_300, role: "Member", active: true },
-      { identity: IDENTITY.naomi, archetype: ARCHETYPE_MOMENTUM, networth: 58_900, role: "Member", active: false },
-      { identity: IDENTITY.gideon, archetype: ARCHETYPE_ARBITRAGE, networth: 47_200, role: "Member", active: true },
-      { identity: IDENTITY.iris, archetype: ARCHETYPE_QUANT, networth: 39_600, role: "Member", active: true },
-      { identity: IDENTITY.emrys, archetype: ARCHETYPE_VALUE, networth: 24_700, role: "Member", active: false },
+      { identity: IDENTITY.wren, archetype: ARCHETYPE_MEAN_REVERSION, pedigree: PEDIGREE_WALL_STREET, networth: 152_000, scale: 79_000, role: "Founder", active: true },
+      { identity: IDENTITY.ines, archetype: ARCHETYPE_MEAN_REVERSION, pedigree: PEDIGREE_SILICON_VALLEY, networth: 171_900, scale: 91_000, role: "Officer", active: true },
+      { identity: IDENTITY.rasheed, archetype: ARCHETYPE_MEAN_REVERSION, pedigree: PEDIGREE_OLD_MONEY, networth: 96_700, scale: 58_000, role: "Officer", active: true },
+      { identity: IDENTITY.bram, archetype: ARCHETYPE_ARBITRAGE, pedigree: PEDIGREE_SELF_MADE, networth: 88_400, scale: 39_000, role: "Member", active: true },
+      { identity: IDENTITY.sable, archetype: ARCHETYPE_MACRO, pedigree: PEDIGREE_INSTITUTIONAL_DEFECTOR, networth: 74_100, scale: 33_000, role: "Member", active: false },
+      { identity: IDENTITY.delphine, archetype: ARCHETYPE_VALUE, pedigree: PEDIGREE_WALL_STREET, networth: 69_800, scale: 51_200, role: "Member", active: true },
+      { identity: IDENTITY.tobias, archetype: ARCHETYPE_MEAN_REVERSION, pedigree: PEDIGREE_SELF_MADE, networth: 61_300, scale: 29_000, role: "Member", active: true },
+      { identity: IDENTITY.naomi, archetype: ARCHETYPE_MOMENTUM, pedigree: PEDIGREE_OLD_MONEY, networth: 58_900, scale: 21_000, role: "Member", active: false },
+      { identity: IDENTITY.gideon, archetype: ARCHETYPE_ARBITRAGE, pedigree: PEDIGREE_SILICON_VALLEY, networth: 47_200, scale: 18_000, role: "Member", active: true },
+      { identity: IDENTITY.iris, archetype: ARCHETYPE_MEAN_REVERSION, pedigree: PEDIGREE_SELF_MADE, networth: 39_600, scale: 15_200, role: "Member", active: true },
+      { identity: IDENTITY.emrys, archetype: ARCHETYPE_VALUE, pedigree: PEDIGREE_INSTITUTIONAL_DEFECTOR, networth: 24_700, scale: 8_400, role: "Member", active: false },
     ],
   },
   {
@@ -343,8 +348,8 @@ export const FUNDS: FundData[] = [
       { quarter: 3, leaderboardRank: 3, aggregateNetworth: 702_100 },
     ],
     members: [
-      { identity: IDENTITY.halvard, archetype: ARCHETYPE_MOMENTUM, networth: 198_400, role: "Founder", active: true },
-      { identity: IDENTITY.coraline, archetype: ARCHETYPE_MOMENTUM, networth: 143_200, role: "Officer", active: true },
+      { identity: IDENTITY.halvard, archetype: ARCHETYPE_MOMENTUM, pedigree: PEDIGREE_INSTITUTIONAL_DEFECTOR, networth: 198_400, scale: 112_000, role: "Founder", active: true },
+      { identity: IDENTITY.coraline, archetype: ARCHETYPE_MOMENTUM, pedigree: PEDIGREE_WALL_STREET, networth: 143_200, scale: 84_500, role: "Officer", active: true },
     ],
   },
   {
@@ -366,8 +371,8 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 8, aggregateNetworth: 402_700 },
     ],
     members: [
-      { identity: IDENTITY.dashiell, archetype: ARCHETYPE_ARBITRAGE, networth: 163_200, role: "Founder", active: true },
-      { identity: IDENTITY.liesel, archetype: ARCHETYPE_ARBITRAGE, networth: 61_200, role: "Member", active: false },
+      { identity: IDENTITY.dashiell, archetype: ARCHETYPE_ARBITRAGE, pedigree: PEDIGREE_SELF_MADE, networth: 163_200, scale: 74_000, role: "Founder", active: true },
+      { identity: IDENTITY.liesel, archetype: ARCHETYPE_ARBITRAGE, pedigree: PEDIGREE_SILICON_VALLEY, networth: 61_200, scale: 26_000, role: "Member", active: false },
     ],
   },
   {
@@ -389,7 +394,7 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 4, aggregateNetworth: 655_800 },
     ],
     members: [
-      { identity: IDENTITY.petra, archetype: ARCHETYPE_MACRO, networth: 151_600, role: "Founder", active: true },
+      { identity: IDENTITY.petra, archetype: ARCHETYPE_MACRO, pedigree: PEDIGREE_OLD_MONEY, networth: 151_600, scale: 68_500, role: "Founder", active: true },
     ],
   },
   {
@@ -411,7 +416,7 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 7, aggregateNetworth: 441_100 },
     ],
     members: [
-      { identity: IDENTITY.corwin, archetype: ARCHETYPE_VALUE, networth: 139_800, role: "Founder", active: true },
+      { identity: IDENTITY.corwin, archetype: ARCHETYPE_VALUE, pedigree: PEDIGREE_SELF_MADE, networth: 139_800, scale: 61_000, role: "Founder", active: true },
     ],
   },
   {
@@ -432,7 +437,7 @@ export const FUNDS: FundData[] = [
       { quarter: 5, leaderboardRank: 11, aggregateNetworth: 168_900 },
     ],
     members: [
-      { identity: IDENTITY.yuki, archetype: ARCHETYPE_MOMENTUM, networth: 28_900, role: "Founder", active: false },
+      { identity: IDENTITY.yuki, archetype: ARCHETYPE_MOMENTUM, pedigree: PEDIGREE_INSTITUTIONAL_DEFECTOR, networth: 28_900, scale: 12_400, role: "Founder", active: false },
     ],
   },
 ];
@@ -453,11 +458,11 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 export const QUARTER_HISTORY: QuarterHistoryEntry[] = [
-  { quarter: 6, archetype: ARCHETYPE_QUANT, finalNetworth: 141_200, rank: 84, fundName: "Tessellate Capital", headline: "Closed strong on Espionage, weathered two raids." },
+  { quarter: 6, archetype: ARCHETYPE_MEAN_REVERSION, finalNetworth: 141_200, rank: 84, fundName: "Tessellate Capital", headline: "Closed strong on Espionage, weathered two raids." },
   { quarter: 5, archetype: ARCHETYPE_ARBITRAGE, finalNetworth: 98_400, rank: 156, fundName: "Tessellate Capital", headline: "Experimented with Arbitrage, mixed results." },
-  { quarter: 4, archetype: ARCHETYPE_QUANT, finalNetworth: 112_900, rank: 121, fundName: "Tessellate Capital", headline: "Steady Research-desk buildout." },
+  { quarter: 4, archetype: ARCHETYPE_MEAN_REVERSION, finalNetworth: 112_900, rank: 121, fundName: "Tessellate Capital", headline: "Steady Research-desk buildout." },
   { quarter: 3, archetype: ARCHETYPE_VALUE, finalNetworth: 76_300, rank: 210, fundName: "Tessellate Capital", headline: "Turtled through a volatile quarter." },
-  { quarter: 2, archetype: ARCHETYPE_QUANT, finalNetworth: 54_800, rank: 340, fundName: "Unlisted", headline: "First Quarter with a Fund." },
+  { quarter: 2, archetype: ARCHETYPE_MEAN_REVERSION, finalNetworth: 54_800, rank: 340, fundName: "Unlisted", headline: "First Quarter with a Fund." },
   { quarter: 1, archetype: ARCHETYPE_MOMENTUM, finalNetworth: 21_500, rank: 890, fundName: "Unlisted", headline: "Rookie season, learned the raid loop the hard way." },
 ];
 
@@ -482,10 +487,10 @@ export const LEADERBOARD_EXTRA_TRADERS: OpponentTrader[] = [
   { id: "lb-02", identity: IDENTITY.bram, archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 88_400, capital: 52_000, scale: 39_000, tam: 55_000, reputation: 71, protected: false, lastActive: "31m ago" },
   { id: "lb-03", identity: IDENTITY.sable, archetype: ARCHETYPE_MACRO, fundName: "Tessellate Capital", originCollection: COLLECTION_FRWC, networth: 74_100, capital: 44_000, scale: 33_000, tam: 70_000, reputation: 66, protected: false, lastActive: "2h ago" },
   { id: "lb-04", identity: IDENTITY.delphine, archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 69_800, capital: 51_200, scale: 24_000, tam: 50_000, reputation: 80, protected: false, lastActive: "44m ago" },
-  { id: "lb-05", identity: IDENTITY.tobias, archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 61_300, capital: 35_000, scale: 29_000, tam: 42_000, reputation: 74, protected: false, lastActive: "3h ago" },
+  { id: "lb-05", identity: IDENTITY.tobias, archetype: ARCHETYPE_MEAN_REVERSION, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 61_300, capital: 35_000, scale: 29_000, tam: 42_000, reputation: 74, protected: false, lastActive: "3h ago" },
   { id: "lb-06", identity: IDENTITY.naomi, archetype: ARCHETYPE_MOMENTUM, fundName: "Tessellate Capital", originCollection: COLLECTION_PITBOYS, networth: 58_900, capital: 40_100, scale: 21_000, tam: 21_000, reputation: 52, protected: false, lastActive: "5h ago" },
   { id: "lb-07", identity: IDENTITY.gideon, archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_GREMLIN_CARTEL, networth: 47_200, capital: 29_800, scale: 18_000, tam: 32_000, reputation: 69, protected: false, lastActive: "20m ago" },
-  { id: "lb-08", identity: IDENTITY.iris, archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 39_600, capital: 25_400, scale: 15_200, tam: 28_000, reputation: 77, protected: false, lastActive: "7h ago" },
+  { id: "lb-08", identity: IDENTITY.iris, archetype: ARCHETYPE_MEAN_REVERSION, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 39_600, capital: 25_400, scale: 15_200, tam: 28_000, reputation: 77, protected: false, lastActive: "7h ago" },
   { id: "lb-09", identity: IDENTITY.emrys, archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 24_700, capital: 18_900, scale: 8_400, tam: 22_000, reputation: 58, protected: false, lastActive: "1d ago" },
   { id: "lb-10", identity: IDENTITY.priya, archetype: ARCHETYPE_MACRO, fundName: "Order Flow Wizards Desk", originCollection: COLLECTION_FRWC, networth: 21_100, capital: 15_600, scale: 7_100, tam: 18_000, reputation: 84, protected: true, lastActive: "9h ago" },
 ];

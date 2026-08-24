@@ -18,15 +18,18 @@ import {
   DESK_RESEARCH,
   DESK_TO_VERB,
   DESK_TRADING_FLOOR,
+  RESOURCE_CAPITAL,
+  RESOURCE_EDGE,
   RESOURCE_LAND,
 } from "@/lib/terminology";
+import { formatMoney } from "@/lib/format";
 import { Badge, Button, BoxSection, Card, Label, Mono, ProgressBar, SectionHeader, SubTabs, Table, td, th } from "../ui";
 import type { DeskAllocation, DeskKey, Staffing } from "@/lib/types";
 
 const DESK_META: { key: DeskKey; name: string; verb: string; effectLabel: string; blurb: string }[] = [
   { key: "research", name: DESK_RESEARCH, verb: DESK_TO_VERB[DESK_RESEARCH] ?? "", effectLabel: `${DESK_TO_VERB[DESK_RESEARCH]} effectiveness`, blurb: "Powers Espionage runs and generates this Quarter's Research meter." },
   { key: "execution", name: DESK_EXECUTION, verb: DESK_TO_VERB[DESK_EXECUTION] ?? "", effectLabel: `${DESK_TO_VERB[DESK_EXECUTION]} effectiveness`, blurb: "Powers raid effectiveness and defends your book when raided." },
-  { key: "tradingFloor", name: DESK_TRADING_FLOOR, verb: DESK_TO_VERB[DESK_TRADING_FLOOR] ?? "", effectLabel: `${DESK_TO_VERB[DESK_TRADING_FLOOR]} effectiveness`, blurb: "Generates Alpha and powers market-moving plays." },
+  { key: "tradingFloor", name: DESK_TRADING_FLOOR, verb: DESK_TO_VERB[DESK_TRADING_FLOOR] ?? "", effectLabel: `${DESK_TO_VERB[DESK_TRADING_FLOOR]} effectiveness`, blurb: `Generates ${RESOURCE_EDGE} and powers market-moving plays.` },
   { key: "compliance", name: DESK_COMPLIANCE, verb: "Defense", effectLabel: "Overhead reduction", blurb: "Reduces Overhead burn and softens damage taken from raids." },
 ];
 
@@ -77,7 +80,7 @@ export function DeskAllocationScreen() {
     <div id="desk-allocation">
       <SectionHeader
         title="Desk Allocation"
-        dek={`Split your ${RESOURCE_LAND} across the four desks. Allocation must sum to 100%. Reallocating beyond your free ${CREDIT_REALLOCATION} costs Capital and takes real build time, unless you pay double via ${ACTION_RUSH_BUILD_OUT}.`}
+        dek={`Split your ${RESOURCE_LAND} across the four desks. Allocation must sum to 100%. Reallocating beyond your free ${CREDIT_REALLOCATION} costs ${RESOURCE_CAPITAL} and takes real build time, unless you pay double via ${ACTION_RUSH_BUILD_OUT}.`}
       />
 
       <SubTabs<Tab>
@@ -96,7 +99,7 @@ export function DeskAllocationScreen() {
             <p className="text-text-dim text-[13.5px] m-0">
               {hasFreeCredit
                 ? `Your next reallocation this Quarter is free and instant -- ${player.reallocationCreditsRemaining} credit${player.reallocationCreditsRemaining === 1 ? "" : "s"} left.`
-                : `You're out of free credits this Quarter. Reallocations now cost Capital and take build time, or pay ${RUSH_MULTIPLIER}x via ${ACTION_RUSH_BUILD_OUT} for instant completion.`}
+                : `You're out of free credits this Quarter. Reallocations now cost ${RESOURCE_CAPITAL} and take build time, or pay ${RUSH_MULTIPLIER}x via ${ACTION_RUSH_BUILD_OUT} for instant completion.`}
             </p>
           </BoxSection>
 
@@ -117,7 +120,7 @@ export function DeskAllocationScreen() {
                     setRushMessage({ ok: res.ok, text: res.message });
                   }}
                 >
-                  {ACTION_RUSH_BUILD_OUT} — {player.pendingBuildOut.rushCost.toLocaleString()} more Capital
+                  {ACTION_RUSH_BUILD_OUT} — {formatMoney(player.pendingBuildOut.rushCost)} more {RESOURCE_CAPITAL}
                 </Button>
                 {rushMessage && <span className={`text-xs ${rushMessage.ok ? "text-gain" : "text-loss"}`}>{rushMessage.text}</span>}
               </div>
@@ -134,7 +137,7 @@ export function DeskAllocationScreen() {
             <Card className="!py-3 !px-4 flex-1">
               <div className="flex items-center justify-between">
                 <Label>Est. cost</Label>
-                <Mono className="text-text">{hasFreeCredit ? "Free (credit)" : `${previewCost.toLocaleString()} Capital`}</Mono>
+                <Mono className="text-text">{hasFreeCredit ? "Free (credit)" : `${formatMoney(previewCost)} ${RESOURCE_CAPITAL}`}</Mono>
               </div>
             </Card>
             {!hasFreeCredit && (
@@ -249,7 +252,7 @@ export function DeskAllocationScreen() {
                 <td className={td}>
                   <Badge tone={h.method === "Credit" ? "locked" : h.method === "Rushed" ? "risk" : "tbd"}>{h.method}</Badge>
                 </td>
-                <td className={`${td} font-mono tabular-nums`}>{h.cost > 0 ? h.cost.toLocaleString() : "—"}</td>
+                <td className={`${td} font-mono tabular-nums`}>{h.cost > 0 ? formatMoney(h.cost) : "—"}</td>
               </tr>
             ))}
           </tbody>

@@ -5,6 +5,11 @@ prototype, instead of round-tripping every small change through CONCEPT.md.
 Promote something here to CONCEPT.md only if it turns out to be a real
 mechanic/architecture decision, not a UI detail.
 
+## Removed: "Current as of ... " live indicator
+Removed the `LastUpdatedIndicator` component/text entirely from AppShell
+(read as confusing, not useful). `player`/context still track `lastUpdated`
+internally (gameState.tsx) -- only the display was removed, not the state.
+
 ## Identity header block (this session)
 - Trader name is shown as **structured data** (title / coreName / epithet),
   not one free-text string — the compact header shows `coreName` only, full

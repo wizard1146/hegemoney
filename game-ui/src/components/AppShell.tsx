@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useGameState } from "@/lib/gameState";
 import { composeFullName } from "@/lib/identity";
 import { Avatar } from "./Avatar";
@@ -81,35 +81,6 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [{ id: "actions", label: PAGE_PIT, fkey: "F7" }],
   },
 ];
-
-function formatElapsed(ms: number) {
-  const s = Math.floor(ms / 1000);
-  if (s < 5) return "just now";
-  if (s < 60) return `${s}s ago`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  return `${h}h ago`;
-}
-
-function LastUpdatedIndicator() {
-  const { lastUpdated } = useGameState();
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <span className="font-mono text-[10.5px] text-text-faint">
-      <span className="inline-block w-1.5 h-1.5 rounded-full bg-brass mr-1.5 align-middle" />
-      {lastUpdated === null || now === null
-        ? "Current as of Quarter start -- lazy accrual, no actions taken yet this session"
-        : `Current as of ${formatElapsed(now - lastUpdated)} -- lazy accrual, updates on your next action`}
-    </span>
-  );
-}
 
 function TopStatBar() {
   const { player, networth } = useGameState();
@@ -320,11 +291,10 @@ export function AppShell({
         </div>
 
         <div className="px-4 md:px-14 max-w-[1180px]">
-          <div className="flex items-center justify-between mt-2.5 mb-8 flex-wrap gap-2">
+          <div className="mt-2.5 mb-8">
             <span className="font-mono text-[10.5px] text-text-faint">
               {composeFullName(player.identity)} <span className="text-brass mx-1">·</span> {player.archetype}
             </span>
-            <LastUpdatedIndicator />
           </div>
           {children}
         </div>

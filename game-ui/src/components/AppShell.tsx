@@ -108,7 +108,7 @@ function TopStatBar() {
           </span>
         </div>
       ))}
-      <div className="flex flex-col justify-center items-center md:items-end px-1 md:px-5 py-2 md:py-3 md:min-w-[150px] border-l border-border md:ml-auto text-center md:text-right">
+      <div className="flex flex-col justify-center items-center md:items-end px-1 md:px-4 py-2 md:py-3 md:min-w-[92px] border-l border-border md:ml-auto text-center md:text-right">
         <span className="font-mono text-[9px] md:text-[10px] tracking-[0.06em] md:tracking-[0.08em] uppercase text-text-faint mb-0.5 md:mb-1">
           <span className="md:hidden">Q{player.quarter}</span>
           <span className="hidden md:inline">Quarter {player.quarter}</span>

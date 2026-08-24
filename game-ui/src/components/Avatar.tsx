@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo } from "react";
+import { avatarSpecFor } from "@/lib/avatarSpec";
 
 /**
  * Placeholder stand-in for CONCEPT.md §2.4's reactive on-chain render.
@@ -11,56 +12,12 @@ import { useId, useMemo } from "react";
  * real thing, just to mark "this is where the live render goes" and give
  * each mock trader a visually distinct identity in the meantime.
  *
- * Same generation logic backs both the large Terminal portrait and the
- * small header avatar (and anywhere else that wants one later) via this
- * one `Avatar` component, keyed by `seed` -- typically a trader's name.
+ * Same generation logic (src/lib/avatarSpec.ts) backs both the large
+ * Terminal portrait and the small header avatar here, and also the app's
+ * own logo/favicon/OG image (src/lib/avatarMarkImage.tsx, for contexts that
+ * can't render this DOM component) -- one deterministic mark, several
+ * renderers.
  */
-
-// Same small deterministic-PRNG shape already used in sim-app/simulation.ts
-// (FNV-1a hash -> mulberry32), reused here for stylistic consistency rather
-// than inventing a second one.
-function hashSeed(seed: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(seed: number) {
-  return function () {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-interface AvatarSpec {
-  hueA: number;
-  hueB: number;
-  angle: number;
-  shapes: { cx: number; cy: number; r: number; hue: number; opacity: number; kind: "circle" | "rect" }[];
-}
-
-function avatarSpecFor(seed: string): AvatarSpec {
-  const rng = mulberry32(hashSeed(seed));
-  const hueA = Math.floor(rng() * 360);
-  const hueB = (hueA + 90 + Math.floor(rng() * 140)) % 360;
-  const angle = Math.floor(rng() * 360);
-  const shapes = Array.from({ length: 3 }, (_, i) => ({
-    cx: Math.round(rng() * 100),
-    cy: Math.round(rng() * 100),
-    r: Math.round(14 + rng() * 26),
-    hue: (hueA + 140 + i * 45 + Math.floor(rng() * 40)) % 360,
-    opacity: 0.28 + rng() * 0.32,
-    kind: rng() > 0.5 ? ("circle" as const) : ("rect" as const),
-  }));
-  return { hueA, hueB, angle, shapes };
-}
-
 export function Avatar({
   seed,
   size = 40,

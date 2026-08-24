@@ -242,45 +242,69 @@ ERC-6551 for free rather than needing new machinery:
 - **Every past Quarter's account stays live and readable forever** — not an
   archive, not a snapshot, the actual account with its actual final
   balance, permanently on-chain. This is what makes §2.4's accumulating
-  history layer and §7's Hall-of-Honors-style permanence free rather than
+  history layer and Hall-of-Honors-style permanence free rather than
   something to build separately.
 - Ownership carries over automatically too — a 6551 account's signer
   check is "does this address currently own the NFT right now," not
   anything stored per-account, so whoever holds the NFT controls every
   Quarter's account for it, past and present.
 
-### 2.9 Strategy archetype (per-Quarter) × founding-collection affinity (permanent)
+### 2.9 Strategy archetype × Firm Pedigree × founding-collection affinity
 
-Two layers, not one, replacing Utopia's permanent-forever race+personality
-pair with something that gives real season-to-season build variety.
-("Quarter" replaces "Age" as of this pass, throughout the doc — fits the
-trading-desk theme and roughly matches a real Quarter's length.)
+Three layers, replacing Utopia's permanent-forever race+personality pair
+with something that keeps real season-to-season build variety while
+still having a genuine, concrete Race equivalent — an earlier pass
+conflated founding-collection affinity with that role, which was wrong;
+founding-collection was only ever meant to be a small bonus, corrected
+below. ("Quarter" replaces "Age" as of this pass, throughout the doc —
+fits the trading-desk theme and roughly matches a real Quarter's length.)
 
-**These are two orthogonal layers, not a paired system** — worth stating
-plainly since a table pairing one archetype per collection reads, at a
-glance, like a fixed binding. It isn't:
+- **Strategy archetype = Personality equivalent, what you play.** A free
+  choice, re-made every Quarter, by *any* trader regardless of origin.
+  It's the loadout — which stat-modifier package governs production and
+  verb-effectiveness this quarter. Slots into §2.8's per-Quarter account
+  creation. Nothing restricts which of the five a trader can choose,
+  ever.
+- **Firm Pedigree = Race equivalent, who you are.** A permanent trait,
+  set once at mint, genuinely orthogonal to archetype rather than a
+  second version of the same choice — it governs *different* systems
+  (TAM/growth, Reputation, Managing Directors, Consultants cost,
+  Reallocation Credits, R&D affinity) than archetype does (verb power,
+  Overhead, Capital production). See the table below.
+- **Founding-collection affinity = a small bonus, nothing more.** A
+  permanent trait, set once at mint (§4), based on which of the five
+  founding collections (if any) an NFT minted through. It does **not**
+  choose an archetype and does **not** restrict archetype choice. It
+  grants a modest, capped bonus *only in quarters where the trader's
+  chosen archetype happens to match their origin's affinity* — a
+  Chain-Mancers-origin trader is completely free to play Momentum some
+  quarter and just does so without the bonus that quarter. This is *not*
+  the Race equivalent — that conflation is what's being corrected here.
 
-- **Strategy archetype = what you play.** A free choice, re-made every
-  Quarter, by *any* trader regardless of origin. It's the loadout — which
-  stat-modifier package governs production and verb-effectiveness this
-  quarter. Slots into §2.8's per-Quarter account creation — the pick is
-  part of initializing that Quarter's fresh account, not a separate
-  system. Nothing restricts which of the five a trader can choose, ever.
-- **Founding-collection affinity = who you are.** A permanent trait, set
-  once at mint (§4), based on which of the five founding collections (if
-  any) an NFT minted through. It does **not** choose an archetype and
-  does **not** restrict archetype choice. It grants a modest, capped
-  bonus *only in quarters where the trader's chosen archetype happens to
-  match their origin's affinity* — a Chain-Mancers-origin trader is
-  completely free to play Momentum some quarter and just does so without
-  the bonus that quarter.
+### Firm Pedigree — five permanent origins, each touching different systems
+
+| Pedigree | Mechanical lean |
+|---|---|
+| **Wall Street Pedigree** | Cheaper Consultants, extra Reallocation Credits (institutional network). Downside: higher Overhead (expensive to maintain) |
+| **Silicon Valley Quant** | R&D affinity toward Treasury Research, faster research conversion. Downside: fewer Managing Directors (small technical bench) |
+| **Old Money** | Higher starting TAM ceiling, strong Reputation resilience (social capital cushion). Downside: slower Organic Growth rate (patient, not hungry) |
+| **Self-Made** | More Reallocation Credits, cheaper Rush Build-Out (scrappy, resourceful). Downside: lower starting TAM ceiling and fewer Managing Directors (no inherited network) |
+| **Institutional Defector** | Extra Managing Director (brought a loyal deputy), R&D affinity toward Trading Floor Research, decent Consultants access. Downside: starting Reputation penalty (burned bridges) |
+
+Deliberately spread across systems archetype doesn't touch — TAM/growth
+ceiling, Reputation, Managing Directors, Consultants, Reallocation
+Credits, R&D affinity — so Pedigree and Archetype stack as two genuinely
+different axes rather than one disguised as two. Whether each Pedigree
+also gets a themed unique ability (Utopia's races each have one) is a
+content-design question, not decided here — the mechanical leans above
+are the load-bearing part.
 
 **The five archetypes**, each a distinct mechanical package, and the
 collection each one has a bonus-affinity with (not a requirement):
 
 | Archetype | Affinity bonus applies to | Mechanical lean |
 |---|---|---|
-| **Quant** | Chain Mancers-origin traders | Efficient Overhead (lower burn), strong Espionage (systematic info edge), average Capital, weak at Rig the Tape (no discretion, no gut calls) |
+| **Mean Reversion** | Chain Mancers-origin traders | Efficient Overhead (lower burn), strong Espionage (systematic info edge), average Capital, weak at Rig the Tape (no discretion, no gut calls) |
 | **Momentum** | PitBoys-origin traders | Strong Extract-the-Bag, high Capital when winning, high Overhead burn (aggression is expensive), weak Espionage (loud, not stealthy) |
 | **Arbitrage** | Gremlin Cartel-origin traders | Strong Espionage with a bonus against targets who recently acted/revealed a position — thrives on exploiting others' moves, average elsewhere |
 | **Value** | CannaCats-origin traders | Strongest passive Capital accumulation (stacks with §2.6's lazy accrual), very low Overhead burn, weak at all three verbs — patient, not aggressive |
@@ -292,7 +316,7 @@ determines who gets the extra bonus *when* they pick that one.
 
 Deliberate mechanical spread across the three verbs and both resource
 jobs — Momentum is the glass-cannon aggressor, Value is the defensive/
-patient accrual play, Quant is efficiency/information, Arbitrage is
+patient accrual play, Mean Reversion is efficiency/information, Arbitrage is
 opportunistic/reactive, Macro is fund-scale. No single archetype
 dominates every axis, and that spread holds regardless of who's playing
 which one.
@@ -453,8 +477,8 @@ Net effect: a trader's real strength each quarter comes from four
 stacked layers — archetype base lean (§2.9), desk allocation shape,
 staffing depth, and available MDs to actually commit — not a single flat
 number. Exact ratios, staffing costs, TAM sizing, Alert Level curves, and
-desk-to-verb bonus sizing are real balance work, not yet done (§6). All
-names above are provisional — adjust freely (§6).
+desk-to-verb bonus sizing are real balance work, not yet done (§7). All
+names above are provisional — adjust freely (§7).
 
 ### 2.12 Matchmaking and Reputation — the anti-farming fix
 
@@ -483,7 +507,7 @@ been open since §3.
   the hard networth band above.
 
 Exact networth formula, band width (what % is "too far below"), and
-Reputation's gain/loss curve are real balance work, not yet done (§6).
+Reputation's gain/loss curve are real balance work, not yet done (§7).
 
 **UI requirement, not just a backend rule**: Utopia shows the player's
 exact eligible target networth range plainly before they commit to a
@@ -513,7 +537,7 @@ than duplicating each other:
   legal reasoning already applied there.
 
 Exact research-point conversion rates and the achievement milestone list
-are real content/balance work, not yet done (§6).
+are real content/balance work, not yet done (§7).
 
 ### 2.14 New-trader protection window
 
@@ -531,7 +555,7 @@ UI (game-ui) had been using generic section labels ("Overview,"
 "Operations," "War Room" as a catch-all); this brings page-level naming
 in line with the same finance analogy already applied to mechanics,
 rather than leaving the IA itself untranslated. Provisional, like
-everything else named this session (§6):
+everything else named this session (§7):
 
 | Utopia page | Hegemoney page |
 |---|---|
@@ -582,16 +606,16 @@ instead, group them into **four R&D tracks matching the four desks**:
 This gives R&D real texture (pick a track, not just watch one meter)
 without importing 17 new named things.
 
-**Deliberately NOT added — a second Race+Personality-style layer.**
-Utopia's races (Avian, Dark Elf, Elf, Faery, Halfling, Human, ...) and
-personalities (Artisan, Cleric, General, Heretic, Rogue, Sage, Tactician,
-War Hero) are two *separate* systems that combine — Hegemoney's Strategy
-Archetype (§2.9) already collapses this into one 5-option system. Adding
-a second full layer on top would directly contradict the scope note
-below, which already flags this build as substantially larger than
-originally planned. Noted here as a real, well-precedented option for a
-*future* Quarter (fits the module registry's additive philosophy, §2.2)
-— not something to build now.
+**Update — the second Race+Personality-style layer was added after all.**
+This section originally deferred a second layer on top of Strategy
+Archetype, reasoning that Archetype alone already covered the
+race+personality role. That turned out to be a real conflation, corrected
+in §2.9: Archetype is Personality (re-picked per Quarter), and Firm
+Pedigree is now a genuine, separate, permanent Race equivalent, touching
+different systems (TAM/growth, Reputation, Managing Directors,
+Consultants, Reallocation Credits, R&D affinity) than Archetype does. The
+scope-growth caution below still stands — this is more surface area, not
+less — but it's built, not deferred.
 
 **Worth stealing as a UX pattern, not a new mechanic**: Utopia's
 Buildings screen shows the *marginal* value of the next unit invested
@@ -621,15 +645,16 @@ current state.
 Every one of §2.11-2.14 was chosen at its most faithful-to-Utopia,
 highest-build-cost option, not the cheaper alternative — consistent with
 this session's pattern (§2.7's all-three-verbs decision, §2.10's fund
-layer), but worth naming plainly as a cumulative total rather than four
+layer, §2.9's Firm Pedigree layer added after initially being deferred),
+but worth naming plainly as a cumulative total rather than several
 separate small choices: v1 now includes three resources plus a fourth
-(Operating Base), five archetypes, three PvP verbs, desk allocation, staffing,
-networth-gated matchmaking, Reputation, a research meter, an achievement
-system, and funds — each individually reasonable, together a
-substantially larger build than the "prove one verb first" scope
-originally discussed. Not a recommendation to walk anything back — just
-recorded so a future scoping pass sees the real total, not four
-independent-looking decisions.
+(Operating Base), five archetypes, five Firm Pedigrees, three PvP verbs,
+desk allocation, staffing, networth-gated matchmaking, Reputation, a
+research meter, an achievement system, and funds — each individually
+reasonable, together a substantially larger build than the "prove one
+verb first" scope originally discussed. Not a recommendation to walk
+anything back — just recorded so a future scoping pass sees the real
+total, not several independent-looking decisions.
 
 ## 3. Social design — burnout and toxicity
 
@@ -692,7 +717,7 @@ Tier 1's initial approved allowlist, locked:
 | Collection | Archetype affinity (§2.9) |
 |---|---|
 | FRWC / Order Flow Wizards | Macro |
-| Chain Mancers | Quant |
+| Chain Mancers | Mean Reversion |
 | Gremlin Cartel | Arbitrage |
 | PitBoys | Momentum |
 | CannaCats | Value |
@@ -769,8 +794,8 @@ one-time-read integration**, deliberately not an ongoing dependency:
   and requires no live read of the external contract, leaderboards can be
   cut by originating collection ("which founding community's traders and
   funds are leading this season") almost for free — an off-chain indexer
-  reading data already being recorded on-chain, same pattern as §7's
-  event-driven leaderboard design. Real social/rivalry hook, recruits
+  reading data already being recorded on-chain, an event-driven
+  leaderboard design same as any other. Real social/rivalry hook, recruits
   existing fan communities as the competitive dynamic instead of needing
   to build kingdoms from scratch.
 
@@ -805,8 +830,73 @@ Combination of:
   as "cosmetic head start" or "buy more, expect more value" before
   building it as designed.
 
-## 6. Open questions (explicit — not hidden in the design)
+## 6. Proof of knowledge and proof of coordination — sharpening the thesis
 
+A refinement of §1, not a new mechanic layer — most of what's below is
+*instrumenting and making legible* things already designed, not adding
+new surface area. Two claims, both meant to be provable from on-chain
+data rather than asserted in marketing copy:
+
+- **Individual proof of knowledge.** Succeeding at Hegemoney should
+  require genuinely applying real financial/business concepts (the kind
+  taught in an MBA, accounting, or finance-fundamentals course) —
+  demonstrated through gameplay execution, not a quiz. Deliberately
+  scoped to concepts *internal to Hegemoney's own economy*, never real
+  external markets or predictions — that boundary is load-bearing, see
+  §2.5's legal flag, which this must not reopen.
+- **Proof of social coordination.** A Fund's Track Record shouldn't just
+  measure raw performance — it should measure whether the group actually
+  functioned as a coordinated team, not a pile of individuals who happen
+  to share a wrapper. This is the piece most likely to be Hegemoney's
+  actual differentiator, per the "what makes Utopia fun" discussion that
+  produced the Fund/Trader two-tier structure in the first place (§1).
+
+### Proof of knowledge — three mechanics, mostly already latent
+
+1. **Financial Health score (balance-sheet literacy).** Capital
+   (liquid) / Operating Base (structural capacity) / Overhead (ongoing
+   burn) is already a simplified balance sheet (§2.11). Combine them into
+   a visible liquidity ratio (Capital ÷ Overhead) and leverage ratio
+   (Consultants usage ÷ Operating Base) surfaced on the P&L Statement.
+   All inputs already exist — this is a display/composition addition, not
+   new state.
+2. **Compounding forecast tool.** Utopia's Draft Calculator pattern
+   (project current trajectory forward N days), adapted: "at current
+   allocation, projected Networth in 7/14/30 days." Makes compound-growth
+   intuition — reinvest early vs. wait — legible instead of implicit.
+3. **Internal market regimes, not real ones.** Quarter-level regimes
+   (borrowing the tower-doc's Accumulation/Momentum/Volatility-Spike/
+   Distribution/Capitulation structure, §2.13's four R&D tracks are the
+   natural hook) that shift which archetype/desk-strategy is favored —
+   entirely internal to Hegemoney's own economy. Tests genuine
+   pattern-recognition and adaptive strategy without ever touching real
+   market data, keeping this on the safe side of §2.5's line by
+   construction, not by discipline alone.
+
+### Proof of coordination — three signals, all derivable from data already tracked
+
+1. **Complementary specialization.** Measure archetype/desk-allocation
+   *diversity within a Fund* — a team dividing labor (one member deep on
+   Execution, another on Trading Floor) is coordinating; a team where
+   everyone does the same thing isn't. Surfaced on the Fund page.
+2. **Coordinated timing.** Every action is already commit-reveal
+   timestamped (§2.7) — cluster member-action timing as a visible signal.
+   Real teams act in coordinated windows; uncoordinated groups don't.
+3. **Pooling efficiency.** How much of a Fund's aggregate capacity is
+   actively deployed vs. idle across members — a provable measure of
+   whether the group functions as one unit rather than several individual
+   accounts sharing a name.
+
+All three are new *readings* of data the Fund/Track Record system (§2.10,
+§2.17) already produces — no new mechanic underneath, just making
+coordination legible instead of implicit. None of this is built yet;
+treat it as the next real design pass once the current build-through-
+game-ui phase settles, not something to retrofit mid-build.
+
+## 7. Open questions (explicit — not hidden in the design)
+
+- [ ] Firm Pedigree numeric balance — mechanism and the five pedigrees are locked (§2.9), exact modifier sizes aren't; balance alongside the five archetypes' numbers, not independently
+- [ ] Whether each Firm Pedigree gets a themed unique ability (Utopia's races each have one) — content-design decision, not started (§2.9)
 - [ ] Tier 2's exact volume rule, and the measured divergence from "real RH traders"
 - [ ] What "distribution via RH's userbase" concretely means today (any RH-side surfacing of chain activity?)
 - [ ] Randomness source available on Robinhood Chain (VRF vs. commit-reveal)
@@ -836,7 +926,7 @@ Combination of:
 - [ ] Number of Managing Directors per trader, and whether it scales with anything (§2.11)
 - [ ] All terminology in §2.10/§2.11/§2.12's new additions (Reallocation Credits, Rush Build-Out, Organic/Inorganic Growth, TAM, Contingency Staffing, Alert Level, Consultants, Managing Directors, Extraction Range, Fund Letterhead, Track Record, Send a Term Sheet) is explicitly provisional per direct instruction — expect renaming
 
-## 7. What's next
+## 8. What's next
 
 This doc is the concept lock — the target-vs-rule statements above are
 the Part 10 exercise, done in writing, before anything freezes. Next

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useGameState } from "@/lib/gameState";
 import { composeFullName } from "@/lib/identity";
+import { APP_LOGO_SEED } from "@/lib/avatarSpec";
 import { Avatar } from "./Avatar";
 import {
   GROUP_EXECUTION_DESK,
@@ -183,9 +184,18 @@ export function AppShell({
           md:static md:translate-x-0 md:w-[248px] md:shrink-0 md:sticky md:top-0 md:h-screen md:z-auto`}
       >
         <div className="px-6 flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
-            <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2.5">
+              {/* App logo -- same deterministic Avatar generator as trader
+                  portraits, seeded by APP_LOGO_SEED (fixed, not tied to any
+                  trader) so it's a consistent in-app mark. Also backs the
+                  favicon/apple-icon/manifest icons/OG image -- see NOTES.md. */}
+              <Avatar id="app-logo" seed={APP_LOGO_SEED} size={30} shape="rounded" />
+              <div className="flex flex-col gap-1">
+                <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
+                <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
+              </div>
+            </div>
             <div className="font-mono text-[11px] text-text-faint tracking-[0.02em]">
               {composeFullName(player.identity)} · {player.archetype}
             </div>

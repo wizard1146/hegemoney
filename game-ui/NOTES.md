@@ -56,3 +56,41 @@ internally (gameState.tsx) -- only the display was removed, not the state.
   identity block + avatar without wrapping at ~375px. The sidebar drawer
   still shows the full wordmark once opened, so branding isn't lost, just
   not duplicated in the collapsed state.
+
+## App logo/branding (this session)
+- Same deterministic Avatar generator now doubles as the app's own
+  logo/branding, seeded by a fixed constant (`APP_LOGO_SEED = "Hegemoney"`,
+  in `src/lib/avatarSpec.ts`) instead of any trader's name -- "Hegemoney"
+  (the project itself) picked over a personal handle like "wizard1146"
+  since this mark represents the app, not a person.
+- Split the spec math out of `Avatar.tsx` into `src/lib/avatarSpec.ts`
+  (framework-agnostic: hash/PRNG + `avatarSpecFor(seed)`) so it can back two
+  different renderers from the exact same spec: the existing DOM `<svg>`
+  (`Avatar.tsx`, in-app) and a new flexbox/CSS div tree
+  (`src/lib/avatarMarkImage.tsx`) for `ImageResponse`/Satori contexts, which
+  do **not** support arbitrary nested SVG elements the way `Avatar.tsx`
+  uses them (`<linearGradient>`, `<circle>`) -- confirmed by reading Satori's
+  supported-CSS docs, not assumed.
+- Wired into: `app/icon.tsx` (32x32 favicon replacement -- deleted the old
+  static `favicon.ico`), `app/apple-icon.tsx` (180x180), `app/icon-192` and
+  `app/icon-512` (plain Route Handlers, not the icon.tsx convention --
+  needed fixed predictable URLs for `manifest.ts`'s `icons` array to
+  reference directly), `app/manifest.ts` (new, minimal -- name/icons/theme
+  colors, not a PWA push), `app/opengraph-image.tsx` +
+  `app/twitter-image.tsx` (same composed card, kept as two explicit files
+  rather than relying on undocumented OG-image Twitter fallback), and the
+  sidebar brand block (icon + wordmark lockup, `AppShell.tsx`).
+- **Verified, not assumed**: `output: "export"` needed every one of these
+  image/manifest routes to explicitly export `dynamic = "force-static"` --
+  `next build` fails without it ("dynamic = force-static/revalidate not
+  configured"). Confirmed correct by actually running a full build, copying
+  the generated PNGs out of `out/`, and viewing them (32x32/180x180/192x192
+  icons + the 1200x630 OG card all rendered as intended -- gradient +
+  overlapping shapes, and the OG card's text/logo layout). Also added
+  `metadataBase` to the root layout's metadata to stop Next resolving the
+  OG/Twitter image URLs against its `localhost:3000` fallback.
+- `manifest.ts` manually prepends the same basePath logic already in
+  `next.config.ts` to its icon `src` URLs -- confirmed the Next metadata
+  docs don't mention automatic basePath rewriting for hand-authored
+  manifest objects (unlike `next/link`/`next/image`), so this isn't
+  optional.

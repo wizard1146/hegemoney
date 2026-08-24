@@ -21,7 +21,13 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+// Resolves relative OG/Twitter image URLs (opengraph-image.tsx,
+// twitter-image.tsx) against the real deployed origin instead of Next's
+// localhost:3000 fallback -- matches next.config.ts's basePath logic.
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(isGithubPages ? "https://wizard1146.github.io/hegemoney/" : "http://localhost:3412"),
   title: `Hegemoney — ${PAGE_TERMINAL}`,
   description: "Clickable prototype of the Hegemoney trading-desk game client.",
 };

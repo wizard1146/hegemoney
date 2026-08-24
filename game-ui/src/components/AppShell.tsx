@@ -115,7 +115,7 @@ function TopStatBar() {
         </span>
         <span className="font-mono text-[12px] md:text-[13px] tabular-nums text-text">
           <span className="md:hidden">{player.quarterHoursRemaining}h</span>
-          <span className="hidden md:inline">{player.quarterHoursRemaining}h remaining</span>
+          <span className="hidden md:inline">{player.quarterHoursRemaining}H</span>
         </span>
       </div>
     </div>

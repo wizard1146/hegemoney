@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import {
-  HARVEST_CAPITAL_COST,
+  HARVEST_AUM_INCREMENT,
   HARVEST_FAILURE_RATE,
   HARVEST_HOURS,
   HARVEST_SLOTS_PER_EXECUTION_PCT,
-  HARVEST_SOLDIER_COST,
+  harvestCapitalCost,
+  harvestSoldierCost,
   useGameState,
 } from "@/lib/gameState";
 import { formatMoney } from "@/lib/format";
@@ -36,18 +37,37 @@ export function FundraisingScreen() {
     sendHarvestOperation,
   } = useGameState();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [rawTarget, setRawTarget] = useState(HARVEST_AUM_INCREMENT);
 
   const restricted = harvestCapacity <= 0;
   const failurePct = Math.round(HARVEST_FAILURE_RATE * 100);
+  const maxTarget = Math.floor(organicHeadroom / HARVEST_AUM_INCREMENT) * HARVEST_AUM_INCREMENT;
+
+  // Derived, not synced via an effect -- clamps the chosen amount against
+  // current headroom (which shrinks as harvests succeed or Organic Growth is
+  // used elsewhere) purely at render/use time, so there's never a stale
+  // out-of-range value to reconcile.
+  const aumTarget = maxTarget <= 0 ? 0 : Math.min(Math.max(rawTarget, HARVEST_AUM_INCREMENT), maxTarget);
+
+  const soldierCost = harvestSoldierCost(aumTarget);
+  const capitalCost = harvestCapitalCost(aumTarget);
   const disabled =
     restricted ||
     harvestSlotsAvailable <= 0 ||
     organicHeadroom <= 0 ||
-    soldiersAvailable < HARVEST_SOLDIER_COST ||
-    player.capital < HARVEST_CAPITAL_COST;
+    maxTarget <= 0 ||
+    soldiersAvailable < soldierCost ||
+    player.capital < capitalCost;
+
+  function adjustTarget(delta: number) {
+    setRawTarget((prev) => {
+      const next = prev + delta;
+      return Math.min(Math.max(next, HARVEST_AUM_INCREMENT), Math.max(maxTarget, HARVEST_AUM_INCREMENT));
+    });
+  }
 
   function send() {
-    const res = sendHarvestOperation();
+    const res = sendHarvestOperation(aumTarget);
     setMessage({ ok: res.ok, text: res.message });
   }
 
@@ -102,18 +122,49 @@ export function FundraisingScreen() {
 
       <BoxSection
         title={ACTION_HARVEST_AUM}
-        meta={`${formatMoney(HARVEST_CAPITAL_COST)} + ${HARVEST_SOLDIER_COST} ${RESOURCE_SOLDIERS} per attempt`}
+        meta={`${formatMoney(capitalCost)} + ${soldierCost} ${RESOURCE_SOLDIERS} for ${aumTarget.toLocaleString()} ${RESOURCE_LAND}`}
       >
         <p className="text-text-dim text-[13.5px] m-0 mb-3">
-          Each attempt commits {HARVEST_SOLDIER_COST} {RESOURCE_SOLDIERS} and {formatMoney(HARVEST_CAPITAL_COST)}{" "}
-          {RESOURCE_CAPITAL} for {HARVEST_HOURS}h. On success, {RESOURCE_LAND} grows (capped by remaining{" "}
-          {STAT_TAM_SHORT} headroom) and the {RESOURCE_SOLDIERS} return to the pool. On failure ({failurePct}%
-          chance), the {RESOURCE_CAPITAL} is lost for good -- but the {RESOURCE_SOLDIERS} still return, not lost,
-          only the operation failed.
+          Choose how much {RESOURCE_LAND} to pursue, in increments of {HARVEST_AUM_INCREMENT.toLocaleString()} -- cost
+          scales with the target. Each attempt runs for {HARVEST_HOURS}h. On success, {RESOURCE_LAND} grows by the
+          chosen amount (capped by remaining {STAT_TAM_SHORT} headroom) and the {RESOURCE_SOLDIERS} return to the
+          pool. On failure ({failurePct}% chance), the {RESOURCE_CAPITAL} is lost for good -- but the{" "}
+          {RESOURCE_SOLDIERS} still return, not lost, only the operation failed.
         </p>
+
+        <div className="flex items-center gap-3 mb-4">
+          <Label id="harvest-target-label">Target {RESOURCE_LAND}</Label>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 mb-4" aria-labelledby="harvest-target-label">
+          <Button
+            id="harvest-target-decrement"
+            variant="secondary"
+            ariaLabel={`Decrease target ${RESOURCE_LAND} by ${HARVEST_AUM_INCREMENT.toLocaleString()}`}
+            onClick={() => adjustTarget(-HARVEST_AUM_INCREMENT)}
+            disabled={aumTarget <= HARVEST_AUM_INCREMENT}
+          >
+            −
+          </Button>
+          <span id="harvest-target-value" className="font-mono text-xl tabular-nums text-text min-w-[110px] text-center">
+            {aumTarget.toLocaleString()}
+          </span>
+          <Button
+            id="harvest-target-increment"
+            variant="secondary"
+            ariaLabel={`Increase target ${RESOURCE_LAND} by ${HARVEST_AUM_INCREMENT.toLocaleString()}`}
+            onClick={() => adjustTarget(HARVEST_AUM_INCREMENT)}
+            disabled={maxTarget <= 0 || aumTarget >= maxTarget}
+          >
+            +
+          </Button>
+          <span className="text-xs text-text-faint">
+            max {maxTarget.toLocaleString()} ({STAT_TAM_SHORT}-capped headroom)
+          </span>
+        </div>
+
         <div className="flex flex-wrap items-center gap-3">
           <Button id="send-harvest-button" onClick={send} disabled={disabled}>
-            {ACTION_HARVEST_AUM}
+            {ACTION_HARVEST_AUM} {aumTarget.toLocaleString()}
           </Button>
           {message && <span className={`text-sm ${message.ok ? "text-gain" : "text-loss"}`}>{message.text}</span>}
         </div>
@@ -128,7 +179,8 @@ export function FundraisingScreen() {
               <li key={h.id} className="rounded border border-border bg-ink-sunken px-3 py-2.5">
                 <div className="flex items-center justify-between text-xs font-mono text-text-dim mb-1.5">
                   <span>
-                    {h.soldiersCommitted} {RESOURCE_SOLDIERS} · {formatMoney(h.capitalCommitted)}
+                    Targeting {h.aumTarget.toLocaleString()} {RESOURCE_LAND} · {h.soldiersCommitted}{" "}
+                    {RESOURCE_SOLDIERS} · {formatMoney(h.capitalCommitted)}
                   </span>
                   <span>
                     {h.hoursRemaining}h / {h.hoursTotal}h remaining
@@ -149,6 +201,7 @@ export function FundraisingScreen() {
               <thead>
                 <tr>
                   <th className={th}>Result</th>
+                  <th className={th}>Target {RESOURCE_LAND}</th>
                   <th className={th}>{RESOURCE_SOLDIERS}</th>
                   <th className={th}>{RESOURCE_CAPITAL} committed</th>
                   <th className={th}>{RESOURCE_LAND} gained</th>
@@ -160,6 +213,7 @@ export function FundraisingScreen() {
                     <td className={td}>
                       <Badge tone={r.success ? "locked" : "risk"}>{r.success ? "Success" : "Failed"}</Badge>
                     </td>
+                    <td className={`${td} font-mono tabular-nums`}>{r.aumTarget.toLocaleString()}</td>
                     <td className={`${td} font-mono tabular-nums`}>{r.soldiersCommitted}</td>
                     <td className={`${td} font-mono tabular-nums`}>{formatMoney(r.capitalCommitted)}</td>
                     <td className={`${td} font-mono tabular-nums`}>

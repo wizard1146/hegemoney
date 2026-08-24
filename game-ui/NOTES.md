@@ -158,9 +158,35 @@ Blotter category).
   properly across desks" idea real, visible teeth.
 - **Prototype constants, all provisional/balance-TBD** (see `gameState.tsx`,
   same "pick a reasonable number now" spirit as `RESEARCH_INVEST_COST`):
-  `HARVEST_SOLDIER_COST = 2` Soldiers/attempt, `HARVEST_CAPITAL_COST =
-  3,200` Capital/attempt, `HARVEST_HOURS = 6` hours to resolve,
-  `HARVEST_FAILURE_RATE = 0.22` (~22%), `HARVEST_AUM_GAIN = 2,400` AUM on
-  success (clamped by headroom), `HARVEST_SLOTS_PER_EXECUTION_PCT = 20`.
-  None of these are tuned against the rest of the economy -- just clickable
-  placeholders.
+  `HARVEST_HOURS = 6` hours to resolve, `HARVEST_FAILURE_RATE = 0.22`
+  (~22%), `HARVEST_SLOTS_PER_EXECUTION_PCT = 20`. None of these are tuned
+  against the rest of the economy -- just clickable placeholders.
+
+## Fundraising: player-chosen target amount, not a fixed attempt size
+
+Follow-up to the above -- the fixed `HARVEST_SOLDIER_COST`/
+`HARVEST_CAPITAL_COST`/`HARVEST_AUM_GAIN` constants are gone, replaced by
+a player-chosen target amount and two rate constants:
+- `HARVEST_AUM_INCREMENT = 1,000` -- the target must be an exact multiple
+  of this (enforced both in the UI stepper and server-side in
+  `sendHarvestOperation`, which now takes `aumTarget: number` as an
+  argument instead of zero args).
+- `HARVEST_SOLDIERS_PER_INCREMENT = 1` and `HARVEST_CAPITAL_PER_INCREMENT
+  = 1,300` -- cost scales linearly with how many 1,000-AUM increments are
+  targeted (`harvestSoldierCost()`/`harvestCapitalCost()` helpers), kept
+  close to the previous fixed attempt's implied ratio (3,200 Capital for
+  2,400 AUM) for continuity rather than picking fresh numbers.
+- `HarvestOperation`/`HarvestResult` both gained an `aumTarget` field so
+  in-progress and resolved operations remember what was actually chosen,
+  not just what was gained.
+- The screen's target picker is a plain +/- stepper (`Card`/`Button`
+  primitives, no new form-input primitive introduced) rather than a
+  free-text number input -- keeps entry always a valid multiple of the
+  increment by construction, no client-side validation-message UI needed
+  for that case.
+- The max selectable amount is derived at render time from
+  `organicHeadroom`, not synced into state via a `useEffect` -- an
+  earlier version did that and eslint's `react-hooks/set-state-in-effect`
+  rule correctly flagged it (cascading-render risk). Fixed by computing
+  the clamped, currently-valid target as a plain derived value every
+  render instead of reconciling stale state after the fact.

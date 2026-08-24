@@ -42,6 +42,8 @@ export interface CommittedMD {
  */
 export interface HarvestOperation {
   id: string;
+  /** Player-chosen AUM amount being pursued, always a multiple of HARVEST_AUM_INCREMENT. */
+  aumTarget: number;
   soldiersCommitted: number;
   capitalCommitted: number;
   hoursRemaining: number;
@@ -57,6 +59,7 @@ export interface HarvestOperation {
 export interface HarvestResult {
   id: string;
   success: boolean;
+  aumTarget: number;
   soldiersCommitted: number;
   capitalCommitted: number;
   aumGained: number;

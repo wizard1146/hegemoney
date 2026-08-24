@@ -1,6 +1,7 @@
 "use client";
 
 import { useGameState } from "@/lib/gameState";
+import { composeFullName } from "@/lib/identity";
 import { FUNDS } from "@/lib/mockData";
 import { FUND_LETTERHEAD, FUND_TRACK_RECORD, RESOURCE_ALPHA, RESOURCE_CAPITAL, RESOURCE_LAND, STAT_NETWORTH } from "@/lib/terminology";
 import { Badge, BoxSection, Card, Label, Mono, SectionHeader, StatTile, Table, td, th } from "../ui";
@@ -47,10 +48,13 @@ export function FundScreen() {
             </tr>
           </thead>
           <tbody>
-            {fund.members.map((m) => (
-              <tr key={m.name}>
+            {fund.members.map((m) => {
+              const memberFullName = composeFullName(m.identity);
+              const isYou = memberFullName === composeFullName(player.identity);
+              return (
+              <tr key={memberFullName}>
                 <td className={`${td} font-medium`}>
-                  {m.name} {m.name === player.name && <span className="text-brass font-mono text-[10px] ml-1.5">(you)</span>}
+                  {memberFullName} {isYou && <span className="text-brass font-mono text-[10px] ml-1.5">(you)</span>}
                 </td>
                 <td className={td}>{m.role}</td>
                 <td className={`${td} text-text-dim`}>{m.archetype}</td>
@@ -59,7 +63,8 @@ export function FundScreen() {
                   {m.active ? <Badge tone="locked">Active</Badge> : <Badge tone="tbd">Idle</Badge>}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </Table>
       </div>

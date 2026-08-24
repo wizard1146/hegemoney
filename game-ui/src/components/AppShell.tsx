@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useGameState } from "@/lib/gameState";
+import { composeFullName } from "@/lib/identity";
 import { Avatar } from "./Avatar";
 import {
   GROUP_EXECUTION_DESK,
@@ -16,12 +17,21 @@ import {
   PAGE_TERMINAL,
   RESOURCE_ALPHA,
   RESOURCE_CAPITAL,
+  RESOURCE_CAPITAL_SHORT,
   RESOURCE_LAND,
+  RESOURCE_LAND_SHORT,
   RESOURCE_OVERHEAD,
+  RESOURCE_OVERHEAD_SHORT,
   RESOURCE_REPUTATION,
   ROLE_MANAGING_DIRECTORS,
   STAT_NETWORTH,
+  STAT_NETWORTH_SHORT,
 } from "@/lib/terminology";
+
+/** Compact number formatting for #top-stat-bar at phone width -- 12,400 -> "12.4K". */
+function formatCompact(n: number): string {
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+}
 
 export type ViewId =
   | "dashboard"
@@ -103,29 +113,44 @@ function LastUpdatedIndicator() {
 
 function TopStatBar() {
   const { player, networth } = useGameState();
-  const cells: { label: string; value: string }[] = [
-    { label: RESOURCE_CAPITAL, value: Math.round(player.capital).toLocaleString() },
-    { label: RESOURCE_OVERHEAD, value: Math.round(player.overhead).toLocaleString() },
-    { label: RESOURCE_ALPHA, value: Math.round(player.alpha).toLocaleString() },
-    { label: RESOURCE_LAND, value: Math.round(player.scale).toLocaleString() },
-    { label: STAT_NETWORTH, value: networth.toLocaleString() },
+  const cells: { label: string; shortLabel: string; value: string; compact: string }[] = [
+    { label: RESOURCE_CAPITAL, shortLabel: RESOURCE_CAPITAL_SHORT, value: Math.round(player.capital).toLocaleString(), compact: formatCompact(player.capital) },
+    { label: RESOURCE_OVERHEAD, shortLabel: RESOURCE_OVERHEAD_SHORT, value: Math.round(player.overhead).toLocaleString(), compact: formatCompact(player.overhead) },
+    { label: RESOURCE_ALPHA, shortLabel: RESOURCE_ALPHA, value: Math.round(player.alpha).toLocaleString(), compact: formatCompact(player.alpha) },
+    { label: RESOURCE_LAND, shortLabel: RESOURCE_LAND_SHORT, value: Math.round(player.scale).toLocaleString(), compact: formatCompact(player.scale) },
+    { label: STAT_NETWORTH, shortLabel: STAT_NETWORTH_SHORT, value: networth.toLocaleString(), compact: formatCompact(networth) },
   ];
   return (
-    <div id="top-stat-bar" role="status" aria-label="Trader resource summary" className="flex items-stretch border border-border rounded-md bg-ink-raised overflow-x-auto">
+    <div
+      id="top-stat-bar"
+      role="status"
+      aria-label="Trader resource summary"
+      className="flex items-stretch border border-border rounded-md bg-ink-raised"
+    >
       {cells.map((c, i) => (
         <div
           key={c.label}
-          className={`flex flex-col justify-center px-4 md:px-5 py-2.5 md:py-3 min-w-[104px] md:min-w-[118px] shrink-0 ${i > 0 ? "border-l border-border" : ""}`}
+          className={`flex flex-1 md:flex-none flex-col justify-center items-center md:items-stretch px-1 md:px-5 py-2 md:py-3 md:min-w-[118px] ${i > 0 ? "border-l border-border" : ""}`}
         >
-          <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-faint mb-1">{c.label}</span>
-          <span className="font-mono text-[15px] md:text-[17px] tabular-nums text-text">{c.value}</span>
+          <span className="font-mono text-[9px] md:text-[10px] tracking-[0.06em] md:tracking-[0.08em] uppercase text-text-faint mb-0.5 md:mb-1">
+            <span className="md:hidden">{c.shortLabel}</span>
+            <span className="hidden md:inline">{c.label}</span>
+          </span>
+          <span className="font-mono text-[12px] md:text-[17px] tabular-nums text-text">
+            <span className="md:hidden">{c.compact}</span>
+            <span className="hidden md:inline">{c.value}</span>
+          </span>
         </div>
       ))}
-      <div className="flex flex-col justify-center px-4 md:px-5 py-2.5 md:py-3 min-w-[136px] md:min-w-[150px] shrink-0 border-l border-border ml-auto text-right">
-        <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-text-faint mb-1">
-          Quarter {player.quarter}
+      <div className="flex flex-col justify-center items-center md:items-end px-1 md:px-5 py-2 md:py-3 md:min-w-[150px] border-l border-border md:ml-auto text-center md:text-right">
+        <span className="font-mono text-[9px] md:text-[10px] tracking-[0.06em] md:tracking-[0.08em] uppercase text-text-faint mb-0.5 md:mb-1">
+          <span className="md:hidden">Q{player.quarter}</span>
+          <span className="hidden md:inline">Quarter {player.quarter}</span>
         </span>
-        <span className="font-mono text-[13px] tabular-nums text-text">{player.quarterHoursRemaining}h remaining</span>
+        <span className="font-mono text-[12px] md:text-[13px] tabular-nums text-text">
+          <span className="md:hidden">{player.quarterHoursRemaining}h</span>
+          <span className="hidden md:inline">{player.quarterHoursRemaining}h remaining</span>
+        </span>
       </div>
     </div>
   );
@@ -159,7 +184,7 @@ export function AppShell({
   onNavigate: (v: ViewId) => void;
   children: React.ReactNode;
 }) {
-  const { player } = useGameState();
+  const { player, networth } = useGameState();
   const [navOpen, setNavOpen] = useState(false);
 
   function navigate(id: ViewId) {
@@ -191,7 +216,7 @@ export function AppShell({
             <div className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</div>
             <h1 className="text-[22px] -tracking-[0.01em]">Desk Terminal</h1>
             <div className="font-mono text-[11px] text-text-faint tracking-[0.02em]">
-              {player.name} · {player.archetype}
+              {composeFullName(player.identity)} · {player.archetype}
             </div>
           </div>
           <button
@@ -265,7 +290,7 @@ export function AppShell({
         {/* Sticky header: mobile hamburger row (mobile only) + TopStatBar (always) */}
         <div id="app-header" className="sticky top-0 z-30 bg-ink border-b border-border md:border-b-0 px-4 pt-3 pb-3 md:px-14 md:pt-8 md:pb-0 max-w-[1180px]">
           <div className="flex items-center gap-3 mb-3">
-            <div className="flex items-center gap-3 md:hidden">
+            <div className="md:hidden">
               <button
                 id="nav-open-button"
                 onClick={() => setNavOpen(true)}
@@ -274,11 +299,22 @@ export function AppShell({
               >
                 <HamburgerIcon />
               </button>
-              <span className="font-mono text-[11px] tracking-[0.14em] text-brass uppercase">Hegemoney</span>
+            </div>
+            {/* Personal identity next to the personal avatar -- coreName only
+                (compact), not the Fund's name (that belongs on the Fund
+                screen). Positioned before #top-stat-bar, left of
+                #header-avatar. See NOTES.md. */}
+            <div id="trader-identity-compact" className="flex items-center gap-2 ml-auto min-w-0">
+              <span className="font-mono text-[13px] text-text truncate max-w-[90px] md:max-w-[160px]">
+                {player.identity.coreName}
+              </span>
+              <span className="font-mono text-[11px] text-text-faint shrink-0">{formatCompact(networth)}</span>
             </div>
             {/* Persistent identity avatar, GitHub-style -- stays visible even with the
-                mobile nav drawer closed, same placeholder-render logic as The Terminal's portrait. */}
-            <Avatar id="header-avatar" seed={player.name} size={34} shape="circle" className="ml-auto" />
+                mobile nav drawer closed, same placeholder-render logic as The Terminal's portrait.
+                Seeded by coreName, not the full composed name, so the avatar stays stable if a
+                title/epithet ever changes independently of who the person is. */}
+            <Avatar id="header-avatar" seed={player.identity.coreName} size={34} shape="circle" />
           </div>
           <TopStatBar />
         </div>
@@ -286,7 +322,7 @@ export function AppShell({
         <div className="px-4 md:px-14 max-w-[1180px]">
           <div className="flex items-center justify-between mt-2.5 mb-8 flex-wrap gap-2">
             <span className="font-mono text-[10.5px] text-text-faint">
-              {player.name} <span className="text-brass mx-1">·</span> {player.archetype}
+              {composeFullName(player.identity)} <span className="text-brass mx-1">·</span> {player.archetype}
             </span>
             <LastUpdatedIndicator />
           </div>

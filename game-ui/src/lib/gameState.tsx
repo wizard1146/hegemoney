@@ -24,6 +24,7 @@ import {
   type RDTrackName,
 } from "./terminology";
 import { INITIAL_PLAYER, OPPONENT_TRADERS } from "./mockData";
+import { composeFullName } from "./identity";
 import type {
   BlotterEntry,
   CommittedMD,
@@ -485,11 +486,12 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
 
   const performAction = useCallback(
     (verb: Verb, target: OpponentTrader): ActionResult => {
+      const targetFullName = composeFullName(target.identity);
       if (mdAvailable <= 0) {
         const result: ActionResult = {
           id: `act-${++actionIdCounter}`,
           verb,
-          targetName: target.name,
+          targetName: targetFullName,
           success: false,
           blocked: true,
           capitalDelta: 0,
@@ -542,28 +544,28 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
         if (success) {
           capitalDelta = Math.round(target.capital * 0.12);
           scaleDelta = Math.round(target.scale * 0.06);
-          narrative = `${VERB_RAID} succeeded against ${target.name} -- captured Capital and ${GROWTH_INORGANIC} to Operating Base.`;
+          narrative = `${VERB_RAID} succeeded against ${targetFullName} -- captured Capital and ${GROWTH_INORGANIC} to Operating Base.`;
         } else {
           capitalDelta = -Math.round(player.capital * 0.03);
-          narrative = `${VERB_RAID} against ${target.name} was rebuffed by their Compliance desk -- took losses on the way in.`;
+          narrative = `${VERB_RAID} against ${targetFullName} was rebuffed by their Compliance desk -- took losses on the way in.`;
         }
         const nearBandEdge = target.networth < player.peakNetworth * (MATCHMAKING_BAND + 0.1);
         reputationDelta = success ? (nearBandEdge ? -3 : 1) : -1;
       } else if (verb === VERB_ESPIONAGE) {
         if (success) {
           capitalDelta = Math.round(target.capital * 0.04);
-          narrative = `${VERB_ESPIONAGE} run against ${target.name} came back clean -- pulled desk intel and a skim of Capital.`;
+          narrative = `${VERB_ESPIONAGE} run against ${targetFullName} came back clean -- pulled desk intel and a skim of Capital.`;
           reputationDelta = 0;
         } else {
-          narrative = `${VERB_ESPIONAGE} run against ${target.name} was detected -- no resources moved.`;
+          narrative = `${VERB_ESPIONAGE} run against ${targetFullName} was detected -- no resources moved.`;
           reputationDelta = -1;
         }
       } else {
         if (success) {
-          narrative = `${VERB_MARKET_MOVE} landed on ${target.name} -- their next moves run at a disadvantage this Quarter.`;
+          narrative = `${VERB_MARKET_MOVE} landed on ${targetFullName} -- their next moves run at a disadvantage this Quarter.`;
           reputationDelta = 0;
         } else {
-          narrative = `${VERB_MARKET_MOVE} fizzled against ${target.name} -- Alpha spent, no effect landed.`;
+          narrative = `${VERB_MARKET_MOVE} fizzled against ${targetFullName} -- Alpha spent, no effect landed.`;
           reputationDelta = 0;
         }
       }
@@ -572,7 +574,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       const mdEntry: CommittedMD = {
         id: `md-${++mdIdCounter}`,
         verb,
-        targetName: target.name,
+        targetName: targetFullName,
         hoursRemaining: MD_ASSIGNMENT_HOURS[verb] ?? 4,
         hoursTotal: MD_ASSIGNMENT_HOURS[verb] ?? 4,
       };
@@ -598,7 +600,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
         };
       });
       touch();
-      logBlotter("Verb Action", `${verb} launched against ${target.name} -- ${success ? "succeeded" : "failed"}`);
+      logBlotter("Verb Action", `${verb} launched against ${targetFullName} -- ${success ? "succeeded" : "failed"}`);
 
       if (verb === VERB_RAID && success) {
         setOpponents((prev) =>
@@ -613,7 +615,7 @@ export function GameStateProvider({ children }: { children: React.ReactNode }) {
       const result: ActionResult = {
         id: `act-${++actionIdCounter}`,
         verb,
-        targetName: target.name,
+        targetName: targetFullName,
         success,
         blocked: false,
         capitalDelta,

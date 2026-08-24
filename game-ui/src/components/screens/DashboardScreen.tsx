@@ -1,6 +1,7 @@
 "use client";
 
 import { contingencyStaffingBonus, useGameState } from "@/lib/gameState";
+import { composeFullName } from "@/lib/identity";
 import {
   GROWTH_INORGANIC,
   GROWTH_ORGANIC,
@@ -40,8 +41,8 @@ export function DashboardScreen() {
     <div id="terminal">
       <SectionHeader
         title={PAGE_TERMINAL}
-        dek={`${player.name} · ${player.archetype} archetype · originating from ${player.originCollection} · Fund member`}
-        avatar={<Avatar id="terminal-portrait" seed={player.name} size={84} shape="rounded" />}
+        dek={`${composeFullName(player.identity)} · ${player.archetype} archetype · originating from ${player.originCollection} · Fund member`}
+        avatar={<Avatar id="terminal-portrait" seed={player.identity.coreName} size={84} shape="rounded" />}
       />
 
       <BoxSection title="Standing" meta={`Quarter ${player.quarter}`}>

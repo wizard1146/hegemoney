@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useGameState } from "@/lib/gameState";
+import { composeFullName } from "@/lib/identity";
 import { FUNDS, LEADERBOARD_EXTRA_TRADERS, OPPONENT_TRADERS } from "@/lib/mockData";
 import { FOUNDING_COLLECTIONS, RESOURCE_REPUTATION, STAT_NETWORTH, type FoundingCollection } from "@/lib/terminology";
 import { Label, Mono, SectionHeader, Table, td, th } from "../ui";
@@ -20,10 +21,10 @@ export function LeaderboardScreen() {
 
   const traderRows = useMemo(() => {
     const all = [
-      { id: "you", name: player.name, archetype: player.archetype, fundName: "Tessellate Capital", originCollection: player.originCollection, networth, reputation: player.reputation, isYou: true },
+      { id: "you", name: composeFullName(player.identity), archetype: player.archetype, fundName: "Tessellate Capital", originCollection: player.originCollection, networth, reputation: player.reputation, isYou: true },
       ...[...OPPONENT_TRADERS, ...LEADERBOARD_EXTRA_TRADERS].map((t) => ({
         id: t.id,
-        name: t.name,
+        name: composeFullName(t.identity),
         archetype: t.archetype,
         fundName: t.fundName,
         originCollection: t.originCollection,

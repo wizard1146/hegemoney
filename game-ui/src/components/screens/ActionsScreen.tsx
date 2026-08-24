@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useGameState, type ActionResult, type Verb } from "@/lib/gameState";
+import { composeFullName } from "@/lib/identity";
 import {
   PAGE_PIT,
   RESOURCE_ALPHA,
@@ -128,7 +129,7 @@ export function ActionsScreen() {
               const isSelected = selectedTarget?.id === t.id;
               return (
                 <tr key={t.id} className={!eligible ? "opacity-40" : ""}>
-                  <td className={`${td} font-medium`}>{t.name}</td>
+                  <td className={`${td} font-medium`}>{composeFullName(t.identity)}</td>
                   <td className={td}>{t.archetype}</td>
                   <td className={`${td} text-text-dim`}>{t.fundName ?? "Unlisted"}</td>
                   <td className={`${td} font-mono tabular-nums`}>{t.networth.toLocaleString()}</td>
@@ -166,7 +167,8 @@ export function ActionsScreen() {
             <div className="mt-1.5 text-sm text-text-dim">
               {selectedTarget ? (
                 <>
-                  <span className="text-text">{selectedVerb}</span> against <span className="text-text">{selectedTarget.name}</span>
+                  <span className="text-text">{selectedVerb}</span> against{" "}
+                  <span className="text-text">{composeFullName(selectedTarget.identity)}</span>
                   {selectedVerb === VERB_MARKET_MOVE && (
                     <span className="text-text-faint"> · costs up to 180 {RESOURCE_ALPHA} (have {Math.round(player.alpha)})</span>
                   )}

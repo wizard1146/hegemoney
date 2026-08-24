@@ -1,4 +1,5 @@
 import type { ArchetypeName, DeskName, FoundingCollection, RDTrackName } from "./terminology";
+import type { TraderIdentity } from "./identity";
 
 export interface DeskAllocation {
   research: number;
@@ -34,7 +35,7 @@ export interface CommittedMD {
 }
 
 export interface PlayerState {
-  name: string;
+  identity: TraderIdentity;
   archetype: ArchetypeName;
   originCollection: FoundingCollection;
   fundId: string;
@@ -69,7 +70,7 @@ export interface PlayerState {
 
 export interface OpponentTrader {
   id: string;
-  name: string;
+  identity: TraderIdentity;
   archetype: ArchetypeName;
   fundName: string | null;
   originCollection: FoundingCollection | null;
@@ -86,7 +87,7 @@ export interface OpponentTrader {
 }
 
 export interface FundMember {
-  name: string;
+  identity: TraderIdentity;
   archetype: ArchetypeName;
   networth: number;
   role: "Founder" | "Officer" | "Member";

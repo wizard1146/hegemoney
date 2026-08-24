@@ -18,6 +18,7 @@ import {
   TRACK_TREASURY_RESEARCH,
   VERB_MARKET_MOVE,
 } from "./terminology";
+import type { TraderIdentity } from "./identity";
 import type {
   Achievement,
   BlotterEntry,
@@ -31,6 +32,38 @@ import type {
   Staffing,
   TrendRow,
 } from "./types";
+
+/**
+ * One shared identity per mock person, authored once and referenced
+ * everywhere that person appears (OPPONENT_TRADERS, LEADERBOARD_EXTRA_TRADERS,
+ * and FUNDS' member rosters all name overlapping people by design). Title
+ * and epithet are deliberately uneven across the roster -- not everyone has
+ * earned a trading-desk nickname yet, same as CONCEPT.md's Reputation/
+ * Achievement systems being earned over time, not granted up front.
+ */
+const IDENTITY = {
+  wren: { title: "Tape Reader", coreName: "Wren", epithet: "of Tessellate Capital" } satisfies TraderIdentity,
+  halvard: { title: "Marginal Buyer", coreName: "Halvard", epithet: "of Blackwater Prime" } satisfies TraderIdentity,
+  ines: { title: "Basis Trader", coreName: "Ines", epithet: "of the Research Desk" } satisfies TraderIdentity,
+  dashiell: { title: "Spread Hunter", coreName: "Dashiell", epithet: "of Gremlin & Sons" } satisfies TraderIdentity,
+  petra: { title: "Curve Watcher", coreName: "Petra", epithet: "of the Order Flow" } satisfies TraderIdentity,
+  corwin: { title: "", coreName: "Corwin", epithet: "of CannaCats Trust" } satisfies TraderIdentity,
+  marisol: { title: "Net Seller", coreName: "Marisol", epithet: "" } satisfies TraderIdentity,
+  rasheed: { title: "Gamma Scalper", coreName: "Rasheed", epithet: "of the Research Desk" } satisfies TraderIdentity,
+  liesel: { title: "", coreName: "Liesel", epithet: "of Gremlin & Sons" } satisfies TraderIdentity,
+  otto: { title: "Silent Whale", coreName: "Otto", epithet: "" } satisfies TraderIdentity,
+  yuki: { title: "Flow Trader", coreName: "Yuki", epithet: "of the PitBoys Syndicate" } satisfies TraderIdentity,
+  coraline: { title: "Delta One", coreName: "Coraline", epithet: "of Blackwater Prime" } satisfies TraderIdentity,
+  bram: { title: "Carry Trader", coreName: "Bram", epithet: "of Tessellate Capital" } satisfies TraderIdentity,
+  sable: { title: "", coreName: "Sable", epithet: "of the Trading Floor" } satisfies TraderIdentity,
+  delphine: { title: "Tail Hedger", coreName: "Delphine", epithet: "of Tessellate Capital" } satisfies TraderIdentity,
+  tobias: { title: "Book Runner", coreName: "Tobias", epithet: "" } satisfies TraderIdentity,
+  naomi: { title: "", coreName: "Naomi", epithet: "of the Execution Desk" } satisfies TraderIdentity,
+  gideon: { title: "Vol Harvester", coreName: "Gideon", epithet: "of Tessellate Capital" } satisfies TraderIdentity,
+  iris: { title: "Market Maker", coreName: "Iris", epithet: "" } satisfies TraderIdentity,
+  emrys: { title: "", coreName: "Emrys", epithet: "of the Late Tape" } satisfies TraderIdentity,
+  priya: { title: "Rate Setter", coreName: "Priya", epithet: "of the Order Flow" } satisfies TraderIdentity,
+} as const;
 
 export const INITIAL_DESK_ALLOCATION: DeskAllocation = {
   research: 25,
@@ -47,7 +80,7 @@ export const INITIAL_STAFFING: Staffing = {
 };
 
 export const INITIAL_PLAYER: PlayerState = {
-  name: "Wren Castellane",
+  identity: IDENTITY.wren,
   archetype: ARCHETYPE_QUANT,
   originCollection: COLLECTION_CHAIN_MANCERS,
   fundId: "fund-tessellate",
@@ -104,19 +137,19 @@ export const RECENT_TRENDS: TrendRow[] = [
 /** §2.17 The Blotter -- mock historical entries; live entries from this session are prepended in gameState.tsx. */
 export const BLOTTER_HISTORY: BlotterEntry[] = [
   { id: "bh-1", timestamp: "Q7 Day 3, 14:02", category: "Reallocation", label: "Reallocation order (free credit): Execution 25% -> 30%, Trading Floor 25% -> 20%" },
-  { id: "bh-2", timestamp: "Q7 Day 3, 09:41", category: "Verb Action", label: "Espionage launched against Rasheed Tan -- succeeded" },
+  { id: "bh-2", timestamp: "Q7 Day 3, 09:41", category: "Verb Action", label: `Espionage launched against ${IDENTITY.rasheed.coreName} -- succeeded` },
   { id: "bh-3", timestamp: "Q7 Day 2, 22:15", category: "Staffing", label: "Hired 1 Execution Trader" },
   { id: "bh-4", timestamp: "Q7 Day 2, 18:30", category: "Organic Growth", label: "Organic Growth order: +2,500 Operating Base" },
-  { id: "bh-5", timestamp: "Q7 Day 1, 11:07", category: "Verb Action", label: "Extract the Bag launched against Liesel Grantham -- succeeded" },
+  { id: "bh-5", timestamp: "Q7 Day 1, 11:07", category: "Verb Action", label: `Extract the Bag launched against ${IDENTITY.liesel.coreName} -- succeeded` },
   { id: "bh-6", timestamp: "Q7 Day 1, 08:52", category: "Consultants", label: "Engaged 1 Consultant" },
-  { id: "bh-7", timestamp: "Q6 Day 16, 20:44", category: "Verb Action", label: "Rig the Tape launched against Otto Vance -- fizzled" },
+  { id: "bh-7", timestamp: "Q6 Day 16, 20:44", category: "Verb Action", label: `Rig the Tape launched against ${IDENTITY.otto.coreName} -- fizzled` },
   { id: "bh-8", timestamp: "Q6 Day 14, 13:19", category: "Reallocation", label: "Reallocation order (Rush Build-Out): Research 20% -> 35%, Execution 35% -> 20%" },
 ];
 
 export const OPPONENT_TRADERS: OpponentTrader[] = [
   {
     id: "t-01",
-    name: "Halvard Priest",
+    identity: IDENTITY.halvard,
     archetype: ARCHETYPE_MOMENTUM,
     fundName: "Blackwater Prime",
     originCollection: COLLECTION_PITBOYS,
@@ -130,7 +163,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-02",
-    name: "Ines Marchetti",
+    identity: IDENTITY.ines,
     archetype: ARCHETYPE_QUANT,
     fundName: "Tessellate Capital",
     originCollection: COLLECTION_CHAIN_MANCERS,
@@ -144,7 +177,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-03",
-    name: "Dashiell Okafor",
+    identity: IDENTITY.dashiell,
     archetype: ARCHETYPE_ARBITRAGE,
     fundName: "Gremlin & Sons",
     originCollection: COLLECTION_GREMLIN_CARTEL,
@@ -158,7 +191,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-04",
-    name: "Petra Solheim",
+    identity: IDENTITY.petra,
     archetype: ARCHETYPE_MACRO,
     fundName: "Order Flow Wizards Desk",
     originCollection: COLLECTION_FRWC,
@@ -172,7 +205,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-05",
-    name: "Corwin Blaise",
+    identity: IDENTITY.corwin,
     archetype: ARCHETYPE_VALUE,
     fundName: "CannaCats Trust",
     originCollection: COLLECTION_CANNACATS,
@@ -186,7 +219,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-06",
-    name: "Marisol Fen",
+    identity: IDENTITY.marisol,
     archetype: ARCHETYPE_MOMENTUM,
     fundName: "Unlisted",
     originCollection: null,
@@ -200,7 +233,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-07",
-    name: "Rasheed Tan",
+    identity: IDENTITY.rasheed,
     archetype: ARCHETYPE_QUANT,
     fundName: "Tessellate Capital",
     originCollection: COLLECTION_CHAIN_MANCERS,
@@ -214,7 +247,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-08",
-    name: "Liesel Grantham",
+    identity: IDENTITY.liesel,
     archetype: ARCHETYPE_ARBITRAGE,
     fundName: "Gremlin & Sons",
     originCollection: COLLECTION_GREMLIN_CARTEL,
@@ -228,7 +261,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-09",
-    name: "Otto Vance",
+    identity: IDENTITY.otto,
     archetype: ARCHETYPE_VALUE,
     fundName: "Unlisted",
     originCollection: null,
@@ -242,7 +275,7 @@ export const OPPONENT_TRADERS: OpponentTrader[] = [
   },
   {
     id: "t-10",
-    name: "Yuki Damrell",
+    identity: IDENTITY.yuki,
     archetype: ARCHETYPE_MOMENTUM,
     fundName: "PitBoys Syndicate",
     originCollection: COLLECTION_PITBOYS,
@@ -277,17 +310,17 @@ export const FUNDS: FundData[] = [
       { quarter: 3, leaderboardRank: 9, aggregateNetworth: 511_900 },
     ],
     members: [
-      { name: "Wren Castellane", archetype: ARCHETYPE_QUANT, networth: 152_000, role: "Founder", active: true },
-      { name: "Ines Marchetti", archetype: ARCHETYPE_QUANT, networth: 171_900, role: "Officer", active: true },
-      { name: "Rasheed Tan", archetype: ARCHETYPE_QUANT, networth: 96_700, role: "Officer", active: true },
-      { name: "Bram Oyelaran", archetype: ARCHETYPE_ARBITRAGE, networth: 88_400, role: "Member", active: true },
-      { name: "Sable Quintero", archetype: ARCHETYPE_MACRO, networth: 74_100, role: "Member", active: false },
-      { name: "Delphine Roux", archetype: ARCHETYPE_VALUE, networth: 69_800, role: "Member", active: true },
-      { name: "Tobias Krein", archetype: ARCHETYPE_QUANT, networth: 61_300, role: "Member", active: true },
-      { name: "Naomi Petrakis", archetype: ARCHETYPE_MOMENTUM, networth: 58_900, role: "Member", active: false },
-      { name: "Gideon Marsh", archetype: ARCHETYPE_ARBITRAGE, networth: 47_200, role: "Member", active: true },
-      { name: "Iris Wallenberg", archetype: ARCHETYPE_QUANT, networth: 39_600, role: "Member", active: true },
-      { name: "Emrys Doku", archetype: ARCHETYPE_VALUE, networth: 24_700, role: "Member", active: false },
+      { identity: IDENTITY.wren, archetype: ARCHETYPE_QUANT, networth: 152_000, role: "Founder", active: true },
+      { identity: IDENTITY.ines, archetype: ARCHETYPE_QUANT, networth: 171_900, role: "Officer", active: true },
+      { identity: IDENTITY.rasheed, archetype: ARCHETYPE_QUANT, networth: 96_700, role: "Officer", active: true },
+      { identity: IDENTITY.bram, archetype: ARCHETYPE_ARBITRAGE, networth: 88_400, role: "Member", active: true },
+      { identity: IDENTITY.sable, archetype: ARCHETYPE_MACRO, networth: 74_100, role: "Member", active: false },
+      { identity: IDENTITY.delphine, archetype: ARCHETYPE_VALUE, networth: 69_800, role: "Member", active: true },
+      { identity: IDENTITY.tobias, archetype: ARCHETYPE_QUANT, networth: 61_300, role: "Member", active: true },
+      { identity: IDENTITY.naomi, archetype: ARCHETYPE_MOMENTUM, networth: 58_900, role: "Member", active: false },
+      { identity: IDENTITY.gideon, archetype: ARCHETYPE_ARBITRAGE, networth: 47_200, role: "Member", active: true },
+      { identity: IDENTITY.iris, archetype: ARCHETYPE_QUANT, networth: 39_600, role: "Member", active: true },
+      { identity: IDENTITY.emrys, archetype: ARCHETYPE_VALUE, networth: 24_700, role: "Member", active: false },
     ],
   },
   {
@@ -310,8 +343,8 @@ export const FUNDS: FundData[] = [
       { quarter: 3, leaderboardRank: 3, aggregateNetworth: 702_100 },
     ],
     members: [
-      { name: "Halvard Priest", archetype: ARCHETYPE_MOMENTUM, networth: 198_400, role: "Founder", active: true },
-      { name: "Coraline West", archetype: ARCHETYPE_MOMENTUM, networth: 143_200, role: "Officer", active: true },
+      { identity: IDENTITY.halvard, archetype: ARCHETYPE_MOMENTUM, networth: 198_400, role: "Founder", active: true },
+      { identity: IDENTITY.coraline, archetype: ARCHETYPE_MOMENTUM, networth: 143_200, role: "Officer", active: true },
     ],
   },
   {
@@ -333,8 +366,8 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 8, aggregateNetworth: 402_700 },
     ],
     members: [
-      { name: "Dashiell Okafor", archetype: ARCHETYPE_ARBITRAGE, networth: 163_200, role: "Founder", active: true },
-      { name: "Liesel Grantham", archetype: ARCHETYPE_ARBITRAGE, networth: 61_200, role: "Member", active: false },
+      { identity: IDENTITY.dashiell, archetype: ARCHETYPE_ARBITRAGE, networth: 163_200, role: "Founder", active: true },
+      { identity: IDENTITY.liesel, archetype: ARCHETYPE_ARBITRAGE, networth: 61_200, role: "Member", active: false },
     ],
   },
   {
@@ -356,7 +389,7 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 4, aggregateNetworth: 655_800 },
     ],
     members: [
-      { name: "Petra Solheim", archetype: ARCHETYPE_MACRO, networth: 151_600, role: "Founder", active: true },
+      { identity: IDENTITY.petra, archetype: ARCHETYPE_MACRO, networth: 151_600, role: "Founder", active: true },
     ],
   },
   {
@@ -378,7 +411,7 @@ export const FUNDS: FundData[] = [
       { quarter: 4, leaderboardRank: 7, aggregateNetworth: 441_100 },
     ],
     members: [
-      { name: "Corwin Blaise", archetype: ARCHETYPE_VALUE, networth: 139_800, role: "Founder", active: true },
+      { identity: IDENTITY.corwin, archetype: ARCHETYPE_VALUE, networth: 139_800, role: "Founder", active: true },
     ],
   },
   {
@@ -399,7 +432,7 @@ export const FUNDS: FundData[] = [
       { quarter: 5, leaderboardRank: 11, aggregateNetworth: 168_900 },
     ],
     members: [
-      { name: "Yuki Damrell", archetype: ARCHETYPE_MOMENTUM, networth: 28_900, role: "Founder", active: false },
+      { identity: IDENTITY.yuki, archetype: ARCHETYPE_MOMENTUM, networth: 28_900, role: "Founder", active: false },
     ],
   },
 ];
@@ -445,14 +478,14 @@ export const PLAYER_FUND_ID = "fund-tessellate";
  * a re-list of the 10 raidable opponents.
  */
 export const LEADERBOARD_EXTRA_TRADERS: OpponentTrader[] = [
-  { id: "lb-01", name: "Coraline West", archetype: ARCHETYPE_MOMENTUM, fundName: "Blackwater Prime", originCollection: COLLECTION_PITBOYS, networth: 143_200, capital: 91_000, scale: 58_000, tam: 65_000, reputation: 63, protected: false, lastActive: "12m ago" },
-  { id: "lb-02", name: "Bram Oyelaran", archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 88_400, capital: 52_000, scale: 39_000, tam: 55_000, reputation: 71, protected: false, lastActive: "31m ago" },
-  { id: "lb-03", name: "Sable Quintero", archetype: ARCHETYPE_MACRO, fundName: "Tessellate Capital", originCollection: COLLECTION_FRWC, networth: 74_100, capital: 44_000, scale: 33_000, tam: 70_000, reputation: 66, protected: false, lastActive: "2h ago" },
-  { id: "lb-04", name: "Delphine Roux", archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 69_800, capital: 51_200, scale: 24_000, tam: 50_000, reputation: 80, protected: false, lastActive: "44m ago" },
-  { id: "lb-05", name: "Tobias Krein", archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 61_300, capital: 35_000, scale: 29_000, tam: 42_000, reputation: 74, protected: false, lastActive: "3h ago" },
-  { id: "lb-06", name: "Naomi Petrakis", archetype: ARCHETYPE_MOMENTUM, fundName: "Tessellate Capital", originCollection: COLLECTION_PITBOYS, networth: 58_900, capital: 40_100, scale: 21_000, tam: 21_000, reputation: 52, protected: false, lastActive: "5h ago" },
-  { id: "lb-07", name: "Gideon Marsh", archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_GREMLIN_CARTEL, networth: 47_200, capital: 29_800, scale: 18_000, tam: 32_000, reputation: 69, protected: false, lastActive: "20m ago" },
-  { id: "lb-08", name: "Iris Wallenberg", archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 39_600, capital: 25_400, scale: 15_200, tam: 28_000, reputation: 77, protected: false, lastActive: "7h ago" },
-  { id: "lb-09", name: "Emrys Doku", archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 24_700, capital: 18_900, scale: 8_400, tam: 22_000, reputation: 58, protected: false, lastActive: "1d ago" },
-  { id: "lb-10", name: "Priya Anand", archetype: ARCHETYPE_MACRO, fundName: "Order Flow Wizards Desk", originCollection: COLLECTION_FRWC, networth: 21_100, capital: 15_600, scale: 7_100, tam: 18_000, reputation: 84, protected: true, lastActive: "9h ago" },
+  { id: "lb-01", identity: IDENTITY.coraline, archetype: ARCHETYPE_MOMENTUM, fundName: "Blackwater Prime", originCollection: COLLECTION_PITBOYS, networth: 143_200, capital: 91_000, scale: 58_000, tam: 65_000, reputation: 63, protected: false, lastActive: "12m ago" },
+  { id: "lb-02", identity: IDENTITY.bram, archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 88_400, capital: 52_000, scale: 39_000, tam: 55_000, reputation: 71, protected: false, lastActive: "31m ago" },
+  { id: "lb-03", identity: IDENTITY.sable, archetype: ARCHETYPE_MACRO, fundName: "Tessellate Capital", originCollection: COLLECTION_FRWC, networth: 74_100, capital: 44_000, scale: 33_000, tam: 70_000, reputation: 66, protected: false, lastActive: "2h ago" },
+  { id: "lb-04", identity: IDENTITY.delphine, archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 69_800, capital: 51_200, scale: 24_000, tam: 50_000, reputation: 80, protected: false, lastActive: "44m ago" },
+  { id: "lb-05", identity: IDENTITY.tobias, archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 61_300, capital: 35_000, scale: 29_000, tam: 42_000, reputation: 74, protected: false, lastActive: "3h ago" },
+  { id: "lb-06", identity: IDENTITY.naomi, archetype: ARCHETYPE_MOMENTUM, fundName: "Tessellate Capital", originCollection: COLLECTION_PITBOYS, networth: 58_900, capital: 40_100, scale: 21_000, tam: 21_000, reputation: 52, protected: false, lastActive: "5h ago" },
+  { id: "lb-07", identity: IDENTITY.gideon, archetype: ARCHETYPE_ARBITRAGE, fundName: "Tessellate Capital", originCollection: COLLECTION_GREMLIN_CARTEL, networth: 47_200, capital: 29_800, scale: 18_000, tam: 32_000, reputation: 69, protected: false, lastActive: "20m ago" },
+  { id: "lb-08", identity: IDENTITY.iris, archetype: ARCHETYPE_QUANT, fundName: "Tessellate Capital", originCollection: COLLECTION_CHAIN_MANCERS, networth: 39_600, capital: 25_400, scale: 15_200, tam: 28_000, reputation: 77, protected: false, lastActive: "7h ago" },
+  { id: "lb-09", identity: IDENTITY.emrys, archetype: ARCHETYPE_VALUE, fundName: "Tessellate Capital", originCollection: COLLECTION_CANNACATS, networth: 24_700, capital: 18_900, scale: 8_400, tam: 22_000, reputation: 58, protected: false, lastActive: "1d ago" },
+  { id: "lb-10", identity: IDENTITY.priya, archetype: ARCHETYPE_MACRO, fundName: "Order Flow Wizards Desk", originCollection: COLLECTION_FRWC, networth: 21_100, capital: 15_600, scale: 7_100, tam: 18_000, reputation: 84, protected: true, lastActive: "9h ago" },
 ];

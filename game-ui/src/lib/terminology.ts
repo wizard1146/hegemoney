@@ -43,6 +43,14 @@ export const RESOURCE_CAPITAL = "Capital";
 export const RESOURCE_OVERHEAD = "Overhead";
 export const RESOURCE_ALPHA = "Alpha";
 
+// Abbreviations for #top-stat-bar at phone width -- kept alongside the full
+// names above (not derived automatically) so a future rename only needs to
+// touch the pair together, same discipline as STAT_TAM/STAT_TAM_SHORT and
+// ROLE_MANAGING_DIRECTORS/_SHORT below.
+export const RESOURCE_CAPITAL_SHORT = "Cap";
+export const RESOURCE_OVERHEAD_SHORT = "OH";
+export const RESOURCE_LAND_SHORT = "Base";
+
 // --- Stable structural names ---------------------------------------------
 
 export const UNIT_TRADER = "Trader";
@@ -57,6 +65,7 @@ export const UNIT_QUARTER = "Quarter";
  */
 export const RESOURCE_REPUTATION = "Reputation";
 export const STAT_NETWORTH = "Networth";
+export const STAT_NETWORTH_SHORT = "NW";
 
 // --- Archetypes (CONCEPT.md §2.9, stable, fixed names) -------------------
 
